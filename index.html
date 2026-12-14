@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="รายงานน้ำ">
+<title>รายงานน้ำท่วม</title>
+<style>
+  :root { --bg:#f2f5f8; --card:#fff; --ink:#14212b; --mute:#5d6b77; --line:#dde3e8; --blue:#0b3d5c; --bad:#c0392b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family: system-ui, -apple-system, "Sarabun", "Noto Sans Thai", sans-serif;
+         background:var(--bg); color:var(--ink); font-size:16px; }
+  header { background:var(--blue); color:#fff; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top)); }
+  header h1 { margin:0; font-size:19px; }
+  header .who { font-size:13px; opacity:.8; margin-top:2px; }
+  main { padding:12px; max-width:520px; margin:0 auto; padding-bottom:40px; }
+  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .label { font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .spot { font-weight:600; }
+  .row { display:flex; gap:8px; align-items:center; }
+  select, textarea { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .chips button { flex:1; padding:10px 0; border:1px solid var(--line); background:#fff; border-radius:10px; font:inherit; color:var(--blue); }
+  .chips button.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .big { border:0; border-radius:14px; padding:16px 8px; font:inherit; font-size:18px; font-weight:700; color:#fff; min-height:96px; }
+  .big small { display:block; font-weight:400; font-size:12px; opacity:.9; margin-top:6px; line-height:1.35; }
+  .big:active { transform:scale(.97); }
+  .big:disabled { opacity:.5; }
+  .b-dry { background:#2e9d5b; } .b-start { background:#2b7fd0; } .b-full { background:#174f86; } .b-clear { background:#6b7a86; }
+  .warn { background:#fff4d6; color:#6b4d00; border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:12px; }
+  .view { display:block; width:100%; border:1px solid var(--blue); color:var(--blue); background:#fff; border-radius:14px;
+          padding:14px; font:inherit; font-weight:700; margin-bottom:12px; }
+  .sub { color:var(--mute); font-size:14px; text-align:center; margin-top:8px; }
+  .err { color:var(--bad); font-weight:700; }
+  details summary { cursor:pointer; color:var(--mute); font-size:14px; }
+  #sending { position:fixed; inset:0; background:rgba(11,61,92,.92); color:#fff; display:none; align-items:center;
+             justify-content:center; font-size:20px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌊 รายงานน้ำท่วมถนน</h1>
+  <div class="who" id="who"></div>
+</header>
+<main>
+  <button class="view" id="viewBtn">📊 ดูสถานะตอนนี้ / ผลทาย</button>
+
+  <div class="warn">⚠️ อย่ากดระหว่างขับรถ — จอดก่อน หรือให้คนนั่งข้างกด</div>
+
+  <div class="card">
+    <div class="label">จุดที่เห็น</div>
+    <div id="spotAuto" class="spot">📍 กำลังหาตำแหน่ง…</div>
+    <select id="spotSel" style="display:none;margin-top:8px"></select>
+
+    <div class="label" style="margin-top:14px">เห็นเมื่อไร</div>
+    <div class="row chips" id="agoChips">
+      <button data-ago="0" class="on">ตอนนี้</button>
+      <button data-ago="5">5 นาทีก่อน</button>
+      <button data-ago="10">10 นาที</button>
+      <button data-ago="15">15 นาที</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button class="big b-dry"   data-s="dry">🟢 แห้ง<small>ไม่มีน้ำบนถนน</small></button>
+    <button class="big b-start" data-s="start">💧 เริ่มขึ้น<small>น้ำแตะขอบถนน ยังมีพื้นแห้ง</small></button>
+    <button class="big b-full"  data-s="full">🌊 ท่วมเต็ม<small>น้ำคลุมทั้งถนน</small></button>
+    <button class="big b-clear" data-s="clear">✅ ลดแล้ว<small>ไม่มีน้ำขัง เหลือแค่เปียก</small></button>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <details>
+      <summary>หมายเหตุ (ไม่บังคับ) — กรอกก่อนกดปุ่ม</summary>
+      <textarea id="note" rows="2" placeholder="เช่น ฝนตก, ลึกประมาณข้อเท้า" style="margin-top:8px"></textarea>
+    </details>
+  </div>
+  <div class="sub" id="gpsInfo"></div>
+</main>
+<div id="sending">กำลังส่ง…</div>
+
+<script>
+// ====== ตั้งค่า ======
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
+// จุดที่รู้จัก (ถ้าเพิ่มจุดในแท็บ Spots ให้เพิ่มที่นี่ด้วย เพื่อให้หน้าเว็บจับคู่ได้เอง)
+const SPOTS = [
+  { name: 'จุดกล้อง (แหลมฟ้าผ่า)', lat: 13.5676, lon: 100.5730 },
+  { name: 'วัดแหลมฟ้าผ่า (น้ำล้นจากคลอง)', lat: null, lon: null }
+];
+const MATCH_M = 300;
+// =====================
+
+const $ = id => document.getElementById(id);
+let code = new URLSearchParams(location.search).get('c') || '';
+try { if (code) localStorage.setItem('flood_code', code); else code = localStorage.getItem('flood_code') || ''; } catch (e) {}
+let pos = null, ago = 0, chosen = '';
+
+function distM(a, b, c, d) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// ส่งข้อมูลโดยเปิดหน้าผลลัพธ์ของ Apps Script (ข้อมูลฝังในเส้นทางลิงก์)
+function go(params) {
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(params))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  location.href = SCRIPT_URL + '/d/' + b64 + '/r';
+}
+
+function updateSpot() {
+  const sel = $('spotSel');
+  let best = null;
+  if (pos) SPOTS.forEach(s => {
+    if (s.lat === null) return;
+    const d = distM(pos.lat, pos.lon, s.lat, s.lon);
+    if (!best || d < best.d) best = { s, d };
+  });
+  if (best && best.d <= MATCH_M && ago === 0) {
+    $('spotAuto').textContent = '📍 ' + best.s.name + ' (ห่าง ' + Math.round(best.d) + ' ม.)';
+    sel.style.display = 'none'; chosen = best.s.name; return;
+  }
+  $('spotAuto').textContent = !pos ? '📍 ยังไม่ได้ตำแหน่ง — เลือกจุดเอง'
+    : ago > 0 ? '📍 เห็นเมื่อสักครู่ — เลือกจุดที่เห็น' : '📍 ไม่ใกล้จุดที่รู้จัก — เลือกจุด';
+  const keep = sel.value;
+  sel.innerHTML = SPOTS.map(s => '<option>' + s.name + '</option>').join('') +
+    (pos && ago === 0 ? '<option value="__new__">➕ จุดใหม่ ตรงที่ฉันอยู่</option>' : '');
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  sel.style.display = ''; chosen = sel.value;
+}
+$('spotSel').addEventListener('change', e => chosen = e.target.value);
+
+document.querySelectorAll('#agoChips button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#agoChips button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); ago = +b.dataset.ago; updateSpot();
+}));
+
+document.querySelectorAll('.big').forEach(b => b.addEventListener('click', () => {
+  $('sending').style.display = 'flex';
+  const p = { action: 'report', c: code, status: b.dataset.s, ago: ago, spot: chosen || '',
+              note: $('note').value.trim(), id: Date.now() + '-' + Math.floor(Math.random() * 1e6) };
+  if (pos) { p.lat = +pos.lat.toFixed(6); p.lon = +pos.lon.toFixed(6); p.acc = pos.acc; }
+  go(p);
+}));
+
+$('viewBtn').addEventListener('click', () => go({ action: 'view', c: code }));
+
+// กลับมาจากหน้าผลลัพธ์ด้วยปุ่มย้อนกลับ → ซ่อนหน้าจอ "กำลังส่ง"
+window.addEventListener('pageshow', () => { $('sending').style.display = 'none'; });
+
+if (!code) {
+  $('who').innerHTML = '<span class="err">ลิงก์ไม่มีรหัสผู้รายงาน</span>';
+  document.querySelectorAll('.big, #viewBtn').forEach(b => b.disabled = true);
+} else {
+  $('who').textContent = 'รหัสผู้รายงาน: ' + code;
+}
+
+updateSpot();
+if ('geolocation' in navigator) {
+  navigator.geolocation.watchPosition(p => {
+    pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+    $('gpsInfo').textContent = 'GPS แม่นยำ ±' + pos.acc + ' ม.';
+    updateSpot();
+  }, err => {
+    $('gpsInfo').textContent = 'ไม่ได้ตำแหน่ง GPS (' + err.message + ') — เลือกจุดเองได้';
+    updateSpot();
+  }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 15000 });
+} else {
+  $('gpsInfo').textContent = 'เครื่องนี้ไม่รองรับ GPS — เลือกจุดเองได้';
+}
+</script>
+</body>
+</html>
