@@ -65,9 +65,9 @@
 
   <div class="grid">
     <button class="big b-dry"   data-s="dry">🟢 แห้ง<small>ไม่มีน้ำบนถนน</small></button>
-    <button class="big b-start" data-s="start">💧 เริ่มขึ้น<small>น้ำแตะขอบถนน ยังมีพื้นแห้ง</small></button>
+    <button class="big b-start" data-s="start">💧 มีน้ำบางส่วน<small>ขอบถนน / ขังฝั่งเดียว ยังมีพื้นแห้ง</small></button>
     <button class="big b-full"  data-s="full">🌊 ท่วมเต็ม<small>น้ำคลุมทั้งถนน</small></button>
-    <button class="big b-clear" data-s="clear">✅ ลดแล้ว<small>ไม่มีน้ำขัง เหลือแค่เปียก</small></button>
+    <button class="big b-clear" data-s="clear">✅ ลดแล้ว<small>ไม่มีน้ำขังเลย เหลือแค่เปียก</small></button>
   </div>
 
   <div class="card" style="margin-top:12px">
@@ -86,9 +86,11 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlW
 // จุดที่รู้จัก (ถ้าเพิ่มจุดในแท็บ Spots ให้เพิ่มที่นี่ด้วย เพื่อให้หน้าเว็บจับคู่ได้เอง)
 const SPOTS = [
   { name: 'จุดกล้อง (แหลมฟ้าผ่า)', lat: 13.5676, lon: 100.5730 },
-  { name: 'วัดแหลมฟ้าผ่า (น้ำล้นจากคลอง)', lat: null, lon: null }
+  { name: 'วัดแหลมฟ้าผ่า (น้ำล้นจากคลอง)', lat: null, lon: null },
+  { name: 'จุดใหม่ 1', lat: 13.567079, lon: 100.544454 },
+  { name: 'จุดใหม่ 2', lat: 13.56479, lon: 100.537068 }
 ];
-const MATCH_M = 300;
+const MATCH_M = 100;
 // =====================
 
 const $ = id => document.getElementById(id);
