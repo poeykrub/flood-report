@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สถานการณ์น้ำ ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สถานการณ์น้ำ">
+<meta name="theme-color" content="#f2f4f7">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--soft:#f2f4f7;--ink:#1a1a1a;--ink2:#5f6368;--ink3:#8a8f96;--line:rgba(0,0,0,.09);--grid:#e7e7e7;--axis:#c2c2c2;
+--red:#dc3c3d;--redbg:#fdecec;--redtx:#b42324;--yel:#f2a600;--yelbg:#fff5da;--yeltx:#8a5a00;--grn:#0aac23;--grnbg:#e6f6e9;--grntx:#13702a;--blue:#257de0;--graybg:#eceef1}
+@media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1c1d20;--soft:#26282c;--ink:#efefef;--ink2:#a5a9af;--ink3:#80858c;--line:rgba(255,255,255,.1);--grid:#303236;--axis:#4a4d52;
+--redbg:#3a1d1e;--redtx:#ff8a8a;--yelbg:#3a2f12;--yeltx:#ffc94d;--grnbg:#16301c;--grntx:#6fdc84;--blue:#4a9af0;--graybg:#2b2d31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:.5px solid var(--line);border-radius:14px;padding:14px 14px 12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+h1{font-size:17px;font-weight:600;margin:0;line-height:1.35}
+.sub{font-size:13px;color:var(--ink2)}
+.muted{font-size:12px;color:var(--ink3)}
+.icon{border:0;background:none;color:var(--ink2);padding:6px;margin:-6px -6px 0 0;border-radius:10px;cursor:pointer}
+.icon svg{display:block}
+.label{font-size:13px;color:var(--ink2)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:8px;white-space:nowrap;font-weight:500}
+.p-red{background:var(--redbg);color:var(--redtx)}.p-yel{background:var(--yelbg);color:var(--yeltx)}.p-grn{background:var(--grnbg);color:var(--grntx)}.p-gray{background:var(--graybg);color:var(--ink2)}
+.hero{background:var(--soft);border-radius:14px;padding:12px 14px;margin:6px 0 8px}
+.big{font-size:34px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--soft);border-radius:10px;padding:8px 10px;min-width:0}
+.tile .k{font-size:12px;color:var(--ink2)}.tile .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.tile .s{font-size:12px;color:var(--ink2)}
+.sec{margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.list{border-top:.5px solid var(--line);font-size:13.5px}
+.list div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:.5px solid var(--line)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;background:var(--card)}
+.foot{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.55}
+svg text{font-family:inherit}
+#err{display:none;background:var(--redbg);color:var(--redtx);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+.skel{color:var(--ink3);padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div class="top">
+    <div>
+      <h1>สถานการณ์น้ำ ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด</h1>
+      <div class="sub">(โรงเรียนป้อมพระจุลจอมเกล้า)</div>
+      <div class="muted" id="upd">กำลังโหลด…</div>
+    </div>
+    <button class="icon" id="reload" aria-label="โหลดใหม่"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
+  <div id="err"></div>
+  <div id="app"><div class="skel">กำลังโหลดข้อมูล…</div></div>
+  <div class="btns">
+    <a class="btn" href="https://poeykrub.github.io/flood-report/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>รายงานน้ำ</a>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/12-aDfuXyn3arrfAA-Y02dXn2k63pC0QkXJ5WsnwWbu4/edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>เปิดชีต</a>
+  </div>
+  <div class="foot" id="foot">ระดับน้ำ: สถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ: กรมอุทกศาสตร์</div>
+</div>
+</main>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
+const RELOAD_MS = 10 * 60 * 1000;
+const $ = id => document.getElementById(id);
+let D = null, loadedAt = 0;
+
+// ---------- โหลดข้อมูล (JSONP ฝังในเส้นทางลิงก์ เหมือนหน้ารายงาน) ----------
+function load() {
+  const cb = 'cb' + Date.now();
+  const b64 = btoa(JSON.stringify({ action: 'status' })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const s = document.createElement('script');
+  let done = false;
+  window[cb] = o => { done = true; delete window[cb]; s.remove();
+    if (!o || !o.ok) { showErr('โหลดข้อมูลไม่สำเร็จ' + (o && o.error ? ': ' + o.error : '')); return; }
+    D = o; loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  s.src = SCRIPT_URL + '/d/' + b64 + '/' + cb + '?t=' + Date.now();
+  s.onerror = () => showErr('เชื่อมต่อไม่ได้ ลองกดโหลดใหม่');
+  setTimeout(() => { if (!done) showErr('โหลดช้า ลองกดโหลดใหม่'); }, 25000);
+  document.head.appendChild(s);
+}
+function showErr(m) { const e = $('err'); e.textContent = m + (D ? ' (แสดงข้อมูลล่าสุดที่มี)' : ''); e.style.display = 'block'; }
+$('reload').onclick = load;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
+setInterval(load, RELOAD_MS);
+setInterval(() => { if (D) render(); }, 30000);
+
+// ---------- ตัวช่วย ----------
+const TZ = 'Asia/Bangkok';
+const hm = ms => new Date(ms).toLocaleTimeString('th-TH', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+const parts = ms => { const d = new Date(ms + 7 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay(), h: d.getUTCHours() }; };
+const WD = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const MO = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const dayName = ms => { const p = parts(ms); return WD[p.w] + ' ' + p.d + ' ' + MO[p.m]; };
+const sameDay = (a, b) => { const p = parts(a), q = parts(b); return p.y === q.y && p.m === q.m && p.d === q.d; };
+const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' นาที'; const h = Math.floor(m / 60); return h + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : ''); };
+const L = v => (v + D.add).toFixed(2);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; }
+
+// ---------- แสดงผล ----------
+function render() {
+  const now = Date.now();
+  const d = D, on = d.onset, cl = d.clear;
+  $('upd').textContent = 'อัปเดต ' + hm(d.now) + ' · โหลดใหม่ทุก 10 นาที';
+  $('foot').textContent = 'ระดับน้ำ: สถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ: กรมอุทกศาสตร์ · ท่วมเมื่อ ' + L(on) + ' ม. ลดพ้นเมื่อต่ำกว่า ' + L(cl) + ' ม.';
+
+  let pill, pc, k1, big, s1;
+  const st = d.state, tol = d.nowcast ? 'ราว {t} (±15 นาที)' : 'ราว {t} · จะแม่นขึ้นเมื่อน้ำเริ่มขึ้น';
+  if (st === 'flood') {
+    pill = 'ท่วมอยู่'; pc = 'p-red'; k1 = 'น้ำจะลดพ้นถนนในอีก';
+    big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? tol.replace('{t}', hm(d.clrT)) : 'ยังคำนวณเวลาลดไม่ได้';
+    if (d.clrT && d.clrT < now) { big = 'อีกไม่นาน'; s1 = 'คาดไว้ราว ' + hm(d.clrT); }
+  } else if (st === 'soon') {
+    const red = d.risk === 'red';
+    pill = red ? 'จะท่วม' : 'เสี่ยง'; pc = red ? 'p-red' : 'p-yel';
+    k1 = red ? 'น้ำจะขึ้นถนนในอีก' : 'น้ำอาจขึ้นถนนในอีก';
+    big = d.onT > now ? dur(d.onT - now) : 'อีกไม่นาน'; s1 = tol.replace('{t}', hm(d.onT));
+  } else if (st === 'risk') {
+    pill = 'เสี่ยง'; pc = 'p-yel'; k1 = 'น้ำอาจขึ้นถึงผิวถนนในอีก';
+    big = d.riskT ? (d.riskT > now ? dur(d.riskT - now) : 'อีกไม่นาน') : '—';
+    s1 = 'น้ำสูงสุดราว ' + hm(d.peakT) + ' · คาดใกล้ผิวถนน';
+  } else if (st === 'wet') {
+    pill = 'น้ำกำลังลด'; pc = 'p-yel'; k1 = 'ถนนอาจยังมีน้ำขัง ลดพ้นในอีก';
+    big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? 'ราว ' + hm(d.clrT) : '';
+  } else if (st === 'nodata') {
+    pill = 'ไม่มีข้อมูลสด'; pc = 'p-gray'; k1 = 'สถานีวัดระดับน้ำไม่ส่งข้อมูลเกิน 2 ชม.';
+    big = '—'; s1 = 'ดูผลทาย 7 วันด้านล่างแทน';
+  } else {
+    pill = 'ผ่านได้'; pc = 'p-grn'; k1 = 'ตอนนี้น้ำไม่ท่วมถนน'; big = 'ผ่านได้';
+    const nx = d.days.find(x => x.risk !== 'green' && x.start && x.end > now);
+    s1 = nx ? 'รอบถัดไปที่อาจท่วม: ' + dayName(nx.start) + ' ราว ' + hm(nx.start) : '7 วันข้างหน้าไม่คาดว่าจะท่วม';
+  }
+
+  // การ์ดเล็ก
+  let tA, tB;
+  if ((st === 'flood' || st === 'soon' || st === 'wet') && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT));
+  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'ราว ' + hm(d.peakT));
+  else tA = tile('น้ำสูงสุดรอบนี้', '—', 'ผ่านจุดสูงสุดแล้ว');
+  if (d.last) {
+    const gap = Math.round((on - d.last.v) * 100);
+    const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
+    tB = tile(gap > 0 ? 'อีก ' + gap + ' ซม. ถึงผิวถนน' : 'ท่วมถนนสูงราว ' + (-gap) + ' ซม.', 'ระดับน้ำ ' + L(d.last.v) + ' ม.' + arrow,
+      'สถานีป้อมพระจุลฯ · วัดจริง ' + hm(d.last.t));
+  } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
+
+  $('app').innerHTML =
+    `<div class="row" style="margin-top:14px"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill ${pc}">${pill}</span></div>
+     <div class="hero"><div class="label">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div></div>
+     <div class="grid2">${tA}${tB}</div>
+     <div class="sec"><div class="label">ระดับน้ำ ${hm(d.range[0])}–${hm(d.range[1])} (ม.)</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
+     <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
+     <span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2" stroke-dasharray="2 3"/></svg>คาด</span>
+     <span><svg width="10" height="10"><rect width="10" height="10" fill="${css('--red')}" opacity=".2"/></svg>น้ำขึ้นถนน</span></div></div>
+     <div class="sec"><div class="label">7 วันข้างหน้า · ระดับสูงสุดที่คาด (ม.)</div><svg id="c2" viewBox="0 0 380 230" width="100%" role="img" aria-label="ผลทาย 7 วัน"></svg>
+     <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--grn')}"/></svg>ผ่านได้</span>
+     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--yel')}"/></svg>เสี่ยง</span>
+     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--ink2')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div></div>
+     <div class="sec"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">${verifyTiles()}</div></div>
+     <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
+  chartToday(now); chartDays(now);
+}
+function tile(k, v, s) { return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`; }
+function verifyTiles() {
+  const v = D.verify;
+  const a = v.total ? tile('ทายท่วม/ไม่ท่วมถูก', v.correct + ' จาก ' + v.total + ' วัน', v.warn ? 'วันที่เตือนเสี่ยง ' + v.warn + ' วัน' : '')
+    : tile('ทายท่วม/ไม่ท่วมถูก', 'กำลังเก็บข้อมูล', v.warn ? 'วันที่เตือนเสี่ยง ' + v.warn + ' วัน' : 'เริ่มเก็บ 18 ธ.ค. 2569');
+  const b = tile('เวลาคลาดเฉลี่ย', v.err !== null ? '±' + v.err + ' นาที' : '—', 'เทียบเวลาขึ้น/ลดจริง');
+  return a + b;
+}
+function reportRows() {
+  const K = { dry: ['แห้ง', '--grntx'], start: ['มีน้ำบางส่วน', '--yeltx'], full: ['ท่วมเต็มถนน', '--redtx'], clear: ['ลดแล้ว เหลือแค่เปียก', '--grntx'] };
+  if (!D.reports.length) return '<div><span style="color:var(--ink2)">ยังไม่มีรายงาน</span></div>';
+  return D.reports.map(r => { const p = parts(r.t), k = K[r.kind] || K.dry;
+    return `<div><span>${p.d} ${MO[p.m]} ${hm(r.t)} · ${esc(r.spot)}</span><span style="color:var(${k[1]})">${k[0]}</span></div>`; }).join('');
+}
+
+// ---------- กราฟระดับน้ำ ----------
+function chartToday(now) {
+  const c = $('c1'), d = D, G = css('--grid'), A = css('--axis'), T = css('--ink2'), B = css('--blue'), R = css('--red'), S = css('--card');
+  const x0 = 34, x1 = 372, y0 = 10, y1 = 198, t0 = d.range[0], t1 = d.range[1];
+  const all = d.past.concat(d.ahead).map(p => p[1]).concat([d.onset]);
+  let vmin = Math.min(...all) - 0.1, vmax = Math.max(...all) + d.band + 0.1;
+  vmin = Math.floor((vmin + d.add) * 2) / 2 - d.add; vmax = Math.ceil((vmax + d.add) * 2) / 2 - d.add;
+  const X = t => x0 + (t - t0) / (t1 - t0) * (x1 - x0), Y = v => y1 - (v - vmin) / (vmax - vmin) * (y1 - y0);
+  const clip = t => Math.max(t0, Math.min(t1, t));
+  // ช่วงน้ำขึ้นถนน (≥ เกณฑ์ท่วม ไปจนลดต่ำกว่าเกณฑ์ลด)
+  const ser = d.past.concat(d.ahead.filter(p => !d.past.length || p[0] > d.past[d.past.length - 1][0]));
+  let inEv = false, s0 = 0;
+  for (let i = 0; i < ser.length; i++) {
+    const v = ser[i][1], t = ser[i][0];
+    if (!inEv && v >= d.onset) { inEv = true; s0 = t; }
+    else if (inEv && v < d.clear) { el(c, 'rect', { x: X(clip(s0)), y: y0, width: X(clip(t)) - X(clip(s0)), height: y1 - y0, fill: R, opacity: .12 }); inEv = false; }
+  }
+  if (inEv) el(c, 'rect', { x: X(clip(s0)), y: y0, width: X(t1) - X(clip(s0)), height: y1 - y0, fill: R, opacity: .12 });
+  for (let v = Math.ceil((vmin + d.add) * 2) / 2; v <= vmax + d.add + 1e-6; v += 0.5) {
+    const yy = Y(v - d.add); el(c, 'line', { x1: x0, x2: x1, y1: yy, y2: yy, stroke: G });
+    el(c, 'text', { x: x0 - 5, y: yy + 4, 'text-anchor': 'end', 'font-size': 11, fill: T }, v.toFixed(1));
+  }
+  const h3 = 3 * 3600000; let tk = Math.ceil((t0 + 7 * 3600000) / h3) * h3 - 7 * 3600000;
+  for (; tk <= t1; tk += h3) if (X(tk) < x1 - 16 && X(tk) > x0 + 10) el(c, 'text', { x: X(tk), y: y1 + 16, 'text-anchor': 'middle', 'font-size': 11, fill: T }, hm(tk));
+  el(c, 'line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: A });
+  if (d.ahead.length) {
+    let b = ''; d.ahead.forEach(p => b += (b ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1] + d.band));
+    d.ahead.slice().reverse().forEach(p => b += 'L' + X(p[0]) + ',' + Y(p[1] - d.band));
+    el(c, 'path', { d: b + 'Z', fill: B, opacity: .12 });
+  }
+  [[d.onset, 'ท่วม ' + L(d.onset)], [d.clear, 'ลด ' + L(d.clear)]].forEach(([v, n], i) => {
+    el(c, 'line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: T, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+    el(c, 'text', { x: x1 - 2, y: Y(v) + (i ? 13 : -5), 'text-anchor': 'end', 'font-size': 11, fill: T }, n);
+  });
+  const path = a => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1])).join('');
+  if (d.ahead.length) el(c, 'path', { d: path(d.ahead), fill: 'none', stroke: B, 'stroke-width': 2, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
+  if (d.past.length) el(c, 'path', { d: path(d.past), fill: 'none', stroke: B, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  const nx = X(Math.min(t1, Math.max(t0, now)));
+  el(c, 'line', { x1: nx, x2: nx, y1: y0, y2: y1, stroke: A });
+  el(c, 'text', { x: nx + 4, y: y0 + 10, 'font-size': 11, fill: T }, 'ตอนนี้');
+  if (d.last) el(c, 'circle', { cx: X(d.last.t), cy: Y(d.last.v), r: 5, fill: B, stroke: S, 'stroke-width': 2 });
+}
+
+// ---------- กราฟ 7 วัน ----------
+function chartDays(now) {
+  const c = $('c2'), d = D, G = css('--grid'), T = css('--ink2'), P = css('--ink'), S = css('--card');
+  const days = d.days; if (!days.length) return;
+  const vals = days.map(x => x.peak).concat([d.onset]);
+  let vmin = Math.min(...vals) - 0.2, vmax = Math.max(...vals) + 0.25;
+  vmin = Math.floor((vmin + d.add) * 4) / 4 - d.add; vmax = Math.ceil((vmax + d.add) * 4) / 4 - d.add;
+  const x0 = 38, x1 = 378, y0 = 10, y1 = 160, n = days.length;
+  const Y = v => y1 - (v - vmin) / (vmax - vmin) * (y1 - y0), X = i => x0 + (i + 0.5) * (x1 - x0) / n;
+  for (let v = Math.ceil((vmin + d.add) * 4) / 4; v <= vmax + d.add + 1e-6; v += 0.25) {
+    el(c, 'line', { x1: x0, x2: x1, y1: Y(v - d.add), y2: Y(v - d.add), stroke: G });
+    el(c, 'text', { x: x0 - 6, y: Y(v - d.add) + 4, 'text-anchor': 'end', 'font-size': 11, fill: T }, v.toFixed(2));
+  }
+  el(c, 'line', { x1: x0, x2: x1, y1: Y(d.onset), y2: Y(d.onset), stroke: T, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+  const band = 0.15;
+  days.forEach((x, i) => {
+    const col = x.risk === 'red' ? css('--red') : x.risk === 'yellow' ? css('--yel') : css('--grn'), cx = X(i);
+    el(c, 'rect', { x: cx - 11, y: Y(x.peak + band), width: 22, height: Y(x.peak - band) - Y(x.peak + band), rx: 4, fill: col, opacity: .18 });
+    el(c, 'line', { x1: cx, x2: cx, y1: y1, y2: Y(x.peak), stroke: col, 'stroke-width': 2 });
+    el(c, 'circle', { cx: cx, cy: Y(x.peak), r: 5, fill: col, stroke: S, 'stroke-width': 2 });
+    el(c, 'text', { x: cx, y: Y(x.peak + band) - 4, 'text-anchor': 'middle', 'font-size': 11, fill: T }, L(x.peak));
+    const p = parts(toMs(x.date));
+    el(c, 'text', { x: cx, y: y1 + 16, 'text-anchor': 'middle', 'font-size': 11, fill: P }, WD[p.w] + ' ' + p.d);
+    if (x.risk === 'green' || !x.start) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, 'ไม่ท่วม');
+    else if (x.risk === 'yellow' || x.approx) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, '~' + hm(x.start));
+    else {
+      el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, hm(x.start));
+      el(c, 'text', { x: cx, y: y1 + 46, 'text-anchor': 'middle', 'font-size': 11, fill: T }, '–' + hm(x.end));
+    }
+  });
+}
+function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
+
+load();
+</script>
+</body>
+</html>
