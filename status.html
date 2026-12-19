@@ -72,17 +72,27 @@ let D = null, loadedAt = 0;
 
 // ---------- โหลดข้อมูล (JSONP ฝังในเส้นทางลิงก์ เหมือนหน้ารายงาน) ----------
 function load() {
-  const cb = 'cb' + Date.now();
-  const b64 = btoa(JSON.stringify({ action: 'status' })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const s = document.createElement('script');
-  let done = false;
-  window[cb] = o => { done = true; delete window[cb]; s.remove();
-    if (!o || !o.ok) { showErr('โหลดข้อมูลไม่สำเร็จ' + (o && o.error ? ': ' + o.error : '')); return; }
-    D = o; loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
-  s.src = SCRIPT_URL + '/d/' + b64 + '/' + cb + '?t=' + Date.now();
-  s.onerror = () => showErr('เชื่อมต่อไม่ได้ ลองกดโหลดใหม่');
-  setTimeout(() => { if (!done) showErr('โหลดช้า ลองกดโหลดใหม่'); }, 25000);
-  document.head.appendChild(s);
+  // 1) fetch ปกติ  2) สำรอง: JSONP แบบ ?callback  3) สำรอง: JSONP ฝังในเส้นทางลิงก์
+  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  fetch(SCRIPT_URL + '?action=status&t=' + Date.now()).then(r => r.json()).then(ok)
+    .catch(() => jsonp(SCRIPT_URL + '?action=status&callback={cb}&t=' + Date.now()).then(ok))
+    .catch(() => {
+      const b64 = btoa(JSON.stringify({ action: 'status' })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return jsonp(SCRIPT_URL + '/d/' + b64 + '/{cb}?t=' + Date.now()).then(ok);
+    })
+    .catch(e => showErr('โหลดข้อมูลไม่สำเร็จ ลองกดโหลดใหม่'));
+}
+function jsonp(url) {
+  return new Promise((res, rej) => {
+    const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1000);
+    const s = document.createElement('script');
+    const t = setTimeout(() => { cleanup(); rej(new Error('timeout')); }, 20000);
+    const cleanup = () => { clearTimeout(t); delete window[cb]; s.remove(); };
+    window[cb] = o => { cleanup(); res(o); };
+    s.onerror = () => { cleanup(); rej(new Error('load')); };
+    s.src = url.replace('{cb}', cb);
+    document.head.appendChild(s);
+  });
 }
 function showErr(m) { const e = $('err'); e.textContent = m + (D ? ' (แสดงข้อมูลล่าสุดที่มี)' : ''); e.style.display = 'block'; }
 $('reload').onclick = load;
