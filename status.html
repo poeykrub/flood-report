@@ -184,7 +184,7 @@ function render() {
     `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
      <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div></div>
      <div class="grid2">${tA}${tB}</div>
-     <div class="sec"><div class="label">ระดับน้ำ ${hm(d.range[0])}–${hm(d.range[1])} (ม.)</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
+     <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
      <span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2" stroke-dasharray="2 3"/></svg>คาด</span>
      <span><svg width="10" height="10"><rect width="10" height="10" fill="${css('--red')}" opacity=".2"/></svg>น้ำขึ้นถนน</span></div></div>
@@ -250,7 +250,7 @@ function chartToday(now) {
   if (d.past.length) el(c, 'path', { d: path(d.past), fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
   const nx = X(Math.min(t1, Math.max(t0, now)));
   el(c, 'line', { x1: nx, x2: nx, y1: y0, y2: y1, stroke: A });
-  el(c, 'text', { x: nx + 4, y: y0 + 10, 'font-size': 11, fill: T }, 'ตอนนี้');
+  el(c, 'text', { x: nx + 4, y: y1 - 5, 'font-size': 11, fill: T, stroke: S, 'stroke-width': 3, 'paint-order': 'stroke' }, 'ตอนนี้');
   if (d.last) el(c, 'circle', { cx: X(d.last.t), cy: Y(d.last.v), r: 5, fill: B, stroke: S, 'stroke-width': 2 });
 }
 
