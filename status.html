@@ -6,41 +6,52 @@
 <title>สถานการณ์น้ำ ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="สถานการณ์น้ำ">
-<meta name="theme-color" content="#f2f4f7">
+<meta name="theme-color" content="#0f5c63">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--soft:#f2f4f7;--ink:#1a1a1a;--ink2:#5f6368;--ink3:#8a8f96;--line:rgba(0,0,0,.09);--grid:#e7e7e7;--axis:#c2c2c2;
---red:#dc3c3d;--redbg:#fdecec;--redtx:#b42324;--yel:#f2a600;--yelbg:#fff5da;--yeltx:#8a5a00;--grn:#0aac23;--grnbg:#e6f6e9;--grntx:#13702a;--blue:#257de0;--graybg:#eceef1}
-@media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1c1d20;--soft:#26282c;--ink:#efefef;--ink2:#a5a9af;--ink3:#80858c;--line:rgba(255,255,255,.1);--grid:#303236;--axis:#4a4d52;
---redbg:#3a1d1e;--redtx:#ff8a8a;--yelbg:#3a2f12;--yeltx:#ffc94d;--grnbg:#16301c;--grntx:#6fdc84;--blue:#4a9af0;--graybg:#2b2d31}}
+:root{--bg:#f6f1e6;--card:#fff;--soft:#e3f1ef;--softtx:#3f6a6e;--ink:#123a40;--ink2:#5a7378;--ink3:#7a8c8f;--line:#e6e1d5;--grid:#ece6d8;--axis:#c9c1ae;
+--head:#0f5c63;--wave:#1f8a8f;--headtx:#cdeeea;--blue:#1f8a8f;
+--red:#d9534f;--redtx:#b8403c;--yel:#e8a33d;--yeltx:#8a5a00;--grn:#27a96b;--grntx:#1f7a50;--gray:#7a8c8f;--redbg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a1c;--card:#172628;--soft:#1f3436;--softtx:#a9cfcc;--ink:#e6efee;--ink2:#9fb3b4;--ink3:#7f9596;--line:rgba(255,255,255,.1);--grid:#2a3b3d;--axis:#46595b;
+--head:#0b4a50;--wave:#166d71;--headtx:#b6e3df;--blue:#4cc2c7;--redtx:#ff8f8a;--yeltx:#ffc94d;--grntx:#6fdca3;--redbg:#3a1d1e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
-main{max-width:520px;margin:0 auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
-.card{background:var(--card);border:.5px solid var(--line);border-radius:14px;padding:14px 14px 12px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-h1{font-size:17px;font-weight:600;margin:0;line-height:1.35}
-.sub{font-size:13px;color:var(--ink2)}
-.muted{font-size:12px;color:var(--ink3)}
-.icon{border:0;background:none;color:var(--ink2);padding:6px;margin:-6px -6px 0 0;border-radius:10px;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:0 0 calc(20px + env(safe-area-inset-bottom))}
+.top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--head);color:#fff;padding:16px 16px 38px}
+.top .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:30px}
+.top>div,.top>button{position:relative}
+.kicker{font-size:12px;color:var(--headtx)}
+h1{font-size:17px;font-weight:600;margin:0;line-height:1.35;color:#fff}
+.sub{font-size:13px;color:var(--headtx)}
+.muted{font-size:12px;color:var(--headtx)}
+.icon{border:0;background:none;color:var(--headtx);padding:6px;margin:-6px -6px 0 0;border-radius:10px;cursor:pointer}
 .icon svg{display:block}
+.body{padding:4px 12px 0}
 .label{font-size:13px;color:var(--ink2)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pill{font-size:12.5px;padding:4px 10px;border-radius:8px;white-space:nowrap;font-weight:500}
-.p-red{background:var(--redbg);color:var(--redtx)}.p-yel{background:var(--yelbg);color:var(--yeltx)}.p-grn{background:var(--grnbg);color:var(--grntx)}.p-gray{background:var(--graybg);color:var(--ink2)}
-.hero{background:var(--soft);border-radius:14px;padding:12px 14px;margin:6px 0 8px}
-.big{font-size:34px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero{border-radius:16px;padding:14px 16px;margin:0 0 8px;color:#fff}
+.hero .label{color:inherit;opacity:.95}
+.h-grn{background:var(--grn)}.h-red{background:var(--red)}.h-yel{background:var(--yel);color:#3b2a00}.h-gray{background:var(--gray)}
+.pill{font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;background:rgba(255,255,255,.24)}
+.big{font-size:36px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:2px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tile{background:var(--soft);border-radius:10px;padding:8px 10px;min-width:0}
-.tile .k{font-size:12px;color:var(--ink2)}.tile .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.tile .s{font-size:12px;color:var(--ink2)}
-.sec{margin-top:16px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:2px}
+.tile{background:var(--card);border-radius:12px;padding:9px 11px;min-width:0;border-top:3px solid var(--blue)}
+.tile .k{font-size:12px;color:var(--ink2)}.tile .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.tile .s{font-size:12px;color:var(--ink2)}
+.vt .tile{background:var(--soft);border-top:0}.vt .tile .k,.vt .tile .s{color:var(--softtx)}
+.sec{margin-top:10px;background:var(--card);border-radius:14px;padding:12px 10px 8px}
+.sec>.label{padding-left:4px}
+.sec.plain{background:none;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:2px;padding-left:4px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
-.list{border-top:.5px solid var(--line);font-size:13.5px}
+.list{font-size:13.5px;padding:0 4px}
 .list div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:.5px solid var(--line)}
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;background:var(--card)}
-.foot{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.55}
+.list div:last-child{border-bottom:0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 12px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--head);border-radius:12px;color:var(--head);text-decoration:none;font-size:15px;background:var(--card)}
+.btn.primary{background:var(--head);color:#fff}
+@media (prefers-color-scheme:dark){.btn{color:var(--blue);border-color:var(--blue)}.btn.primary{color:#fff}}
+.foot{font-size:11.5px;color:var(--ink3);margin:10px 12px 0;line-height:1.55}
 svg text{font-family:inherit}
-#err{display:none;background:var(--redbg);color:var(--redtx);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+#err{display:none;background:var(--redbg);color:var(--redtx);border-radius:10px;padding:8px 10px;font-size:13px;margin:0 12px 8px}
 .skel{color:var(--ink3);padding:30px 0;text-align:center}
 </style>
 </head>
@@ -48,7 +59,9 @@ svg text{font-family:inherit}
 <main>
 <div class="card">
   <div class="top">
+    <svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 50 8, 100 32, 150 20 S 250 8, 300 20 S 370 30, 400 18 L400 40 L0 40 Z" fill="var(--wave)"/><path d="M0 30 C 60 22, 120 38, 180 30 S 300 22, 360 30 S 390 34, 400 30 L400 40 L0 40 Z" fill="var(--bg)"/></svg>
     <div>
+      <div class="kicker">ป้อมพระจุลจอมเกล้า</div>
       <h1>สถานการณ์น้ำ ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด</h1>
       <div class="sub">(โรงเรียนป้อมพระจุลจอมเกล้า)</div>
       <div class="muted" id="upd">กำลังโหลด…</div>
@@ -56,9 +69,9 @@ svg text{font-family:inherit}
     <button class="icon" id="reload" aria-label="โหลดใหม่"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div>
   <div id="err"></div>
-  <div id="app"><div class="skel">กำลังโหลดข้อมูล…</div></div>
+  <div class="body" id="app"><div class="skel">กำลังโหลดข้อมูล…</div></div>
   <div class="btns">
-    <a class="btn" href="https://poeykrub.github.io/flood-report/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>รายงานน้ำ</a>
+    <a class="btn primary" href="https://poeykrub.github.io/flood-report/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>รายงานน้ำ</a>
     <a class="btn" href="https://docs.google.com/spreadsheets/d/12-aDfuXyn3arrfAA-Y02dXn2k63pC0QkXJ5WsnwWbu4/edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>เปิดชีต</a>
   </div>
   <div class="foot" id="foot">ระดับน้ำ: สถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ: กรมอุทกศาสตร์</div>
@@ -150,9 +163,10 @@ function render() {
 
   // การ์ดเล็ก
   let tA, tB;
-  if ((st === 'flood' || st === 'soon' || st === 'wet') && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT));
-  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'ราว ' + hm(d.peakT));
-  else tA = tile('น้ำสูงสุดรอบนี้', '—', 'ผ่านจุดสูงสุดแล้ว');
+  const sc = css({ 'p-red': '--red', 'p-yel': '--yel', 'p-grn': '--grn' }[pc] || '--gray');
+  if ((st === 'flood' || st === 'soon' || st === 'wet') && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT), sc);
+  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'ราว ' + hm(d.peakT), sc);
+  else tA = tile('น้ำสูงสุดรอบนี้', '—', 'ผ่านจุดสูงสุดแล้ว', sc);
   if (d.last) {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
@@ -161,8 +175,8 @@ function render() {
   } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
 
   $('app').innerHTML =
-    `<div class="row" style="margin-top:14px"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill ${pc}">${pill}</span></div>
-     <div class="hero"><div class="label">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div></div>
+    `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
+     <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div></div>
      <div class="grid2">${tA}${tB}</div>
      <div class="sec"><div class="label">ระดับน้ำ ${hm(d.range[0])}–${hm(d.range[1])} (ม.)</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
@@ -171,12 +185,12 @@ function render() {
      <div class="sec"><div class="label">7 วันข้างหน้า · ระดับสูงสุดที่คาด (ม.)</div><svg id="c2" viewBox="0 0 380 230" width="100%" role="img" aria-label="ผลทาย 7 วัน"></svg>
      <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--grn')}"/></svg>ผ่านได้</span>
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--yel')}"/></svg>เสี่ยง</span>
-     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--ink2')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div></div>
-     <div class="sec"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">${verifyTiles()}</div></div>
+     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--red')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div></div>
+     <div class="sec plain vt"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">${verifyTiles()}</div></div>
      <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
   chartToday(now); chartDays(now);
 }
-function tile(k, v, s) { return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`; }
+function tile(k, v, s, c) { return `<div class="tile"${c ? ' style="border-top-color:' + c + '"' : ''}><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`; }
 function verifyTiles() {
   const v = D.verify;
   const a = v.total ? tile('ทายท่วม/ไม่ท่วมถูก', v.correct + ' จาก ' + v.total + ' วัน', v.warn ? 'วันที่เตือนเสี่ยง ' + v.warn + ' วัน' : '')
@@ -222,12 +236,12 @@ function chartToday(now) {
     el(c, 'path', { d: b + 'Z', fill: B, opacity: .12 });
   }
   [[d.onset, 'ท่วม ' + L(d.onset)], [d.clear, 'ลด ' + L(d.clear)]].forEach(([v, n], i) => {
-    el(c, 'line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: T, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
-    el(c, 'text', { x: x1 - 2, y: Y(v) + (i ? 13 : -5), 'text-anchor': 'end', 'font-size': 11, fill: T }, n);
+    el(c, 'line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: R, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', opacity: .7 });
+    el(c, 'text', { x: x1 - 2, y: Y(v) + (i ? 13 : -5), 'text-anchor': 'end', 'font-size': 11, fill: css('--redtx') }, n);
   });
   const path = a => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1])).join('');
-  if (d.ahead.length) el(c, 'path', { d: path(d.ahead), fill: 'none', stroke: B, 'stroke-width': 2, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
-  if (d.past.length) el(c, 'path', { d: path(d.past), fill: 'none', stroke: B, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  if (d.ahead.length) el(c, 'path', { d: path(d.ahead), fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
+  if (d.past.length) el(c, 'path', { d: path(d.past), fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
   const nx = X(Math.min(t1, Math.max(t0, now)));
   el(c, 'line', { x1: nx, x2: nx, y1: y0, y2: y1, stroke: A });
   el(c, 'text', { x: nx + 4, y: y0 + 10, 'font-size': 11, fill: T }, 'ตอนนี้');
@@ -247,7 +261,7 @@ function chartDays(now) {
     el(c, 'line', { x1: x0, x2: x1, y1: Y(v - d.add), y2: Y(v - d.add), stroke: G });
     el(c, 'text', { x: x0 - 6, y: Y(v - d.add) + 4, 'text-anchor': 'end', 'font-size': 11, fill: T }, v.toFixed(2));
   }
-  el(c, 'line', { x1: x0, x2: x1, y1: Y(d.onset), y2: Y(d.onset), stroke: T, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+  el(c, 'line', { x1: x0, x2: x1, y1: Y(d.onset), y2: Y(d.onset), stroke: css('--red'), 'stroke-width': 1.5, 'stroke-dasharray': '6 4', opacity: .7 });
   const band = 0.15;
   days.forEach((x, i) => {
     const col = x.risk === 'red' ? css('--red') : x.risk === 'yellow' ? css('--yel') : css('--grn'), cx = X(i);
