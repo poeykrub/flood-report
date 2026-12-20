@@ -171,8 +171,14 @@ function render() {
   let tA, tB;
   const sc = css({ 'p-red': '--red', 'p-yel': '--yel', 'p-grn': '--grn' }[pc] || '--gray');
   if ((st === 'flood' || st === 'soon' || st === 'wet') && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT), sc);
-  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'ราว ' + hm(d.peakT), sc);
-  else tA = tile('น้ำสูงสุดรอบนี้', '—', 'ผ่านจุดสูงสุดแล้ว', sc);
+  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'คาดราว ' + hm(d.peakT), sc);
+  else if (d.last && d.last.trend > 0) tA = tile('น้ำสูงสุดรอบนี้', 'ยังขึ้นอยู่', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
+  else if (d.last && d.last.trend === 0) tA = tile('น้ำสูงสุดรอบนี้', 'ทรงตัว', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
+  else {
+    const mx = d.past.reduce((m, p) => (!m || p[1] > m[1]) ? p : m, null);
+    tA = mx ? tile('น้ำสูงสุดรอบนี้', L(mx[1]) + ' ม.', 'วัดได้ ' + hm(mx[0]) + ' · ลดลงแล้ว', sc)
+            : tile('น้ำสูงสุดรอบนี้', '—', 'ลดลงแล้ว', sc);
+  }
   if (d.last) {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
