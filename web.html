@@ -97,10 +97,12 @@ svg text{font-family:inherit}
 .bar.t-red{border-color:var(--red);background:var(--redbg)}.bar.t-red .pill{background:var(--red)}
 .bar.t-gray{border-color:var(--gray);background:var(--graybg)}.bar.t-gray .pill{background:var(--gray)}
 @media (max-width:700px){
-  .bar{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}
-  .bar .t{flex:1 1 calc(100% - 44px)}.bar .ic{font-size:26px}
-  .bar .pill{font-size:19px;padding:5px 16px}
-  .bar .go{margin-left:0;flex:1 1 100%;text-align:center}
+  .bar{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;padding:10px 12px;min-height:0}
+  .bar .ic,.bar .t small{display:none}
+  .bar .t{grid-column:1/4}.bar .t b{font-size:15px;line-height:1.3}
+  .bar .pill{font-size:16px;padding:4px 12px;align-self:center}
+  .bar .kv{font-size:11px}.bar .kv b{font-size:16px}
+  .bar .go{grid-column:1/4;margin-left:0;text-align:center;padding:6px 12px;font-size:14px}
 }
 /* จอมอนิเตอร์ */
 .tv{--bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--ink2:#a9b6c9;--ink3:#8a98ad;--line:rgba(255,255,255,.08);--grid:rgba(255,255,255,.07);--axis:#5b6b86;--navy:#e6edf7;
