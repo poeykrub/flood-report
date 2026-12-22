@@ -86,7 +86,8 @@ svg text{font-family:inherit}
 .embed .head .brand{display:none}.embed .head{justify-content:flex-end;margin-bottom:8px}
 .embed{background:transparent}.embed .wrap{padding:0}
 /* แถบหน้าแรก */
-.barmode{background:transparent}
+.barmode{background:transparent;overflow:hidden;max-width:100vw}
+.barmode #app{max-width:100%;padding:2px}
 .bar{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:12px 20px;border-radius:14px;border:2px solid var(--grn);background:var(--grnbg);text-decoration:none;color:var(--ink);min-height:84px}
 .bar .ic{font-size:30px;line-height:1}
 .bar .t{min-width:0;flex:1 1 auto}.bar .t small,.bar .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t small{font-size:13px;color:var(--ink2)}.bar .t b{font-size:17px;color:var(--navy)}
@@ -97,12 +98,18 @@ svg text{font-family:inherit}
 .bar.t-red{border-color:var(--red);background:var(--redbg)}.bar.t-red .pill{background:var(--red)}
 .bar.t-gray{border-color:var(--gray);background:var(--graybg)}.bar.t-gray .pill{background:var(--gray)}
 @media (max-width:900px){
-  .bar{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;padding:10px 12px;min-height:0}
+  .bar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 10px;padding:10px 12px;min-height:0;box-sizing:border-box;width:100%;overflow:hidden}
   .bar .ic,.bar .t small{display:none}
   .bar .t{grid-column:1/4}.bar .t b{font-size:15px;line-height:1.3;white-space:normal}
   .bar .pill{font-size:16px;padding:4px 12px;align-self:center}
-  .bar .kv{font-size:11px}.bar .kv b{font-size:16px}
+  .bar .kv{font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis}.bar .kv b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+  .bar .go{box-sizing:border-box;width:100%}
   .bar .go{grid-column:1/4;margin-left:0;text-align:center;padding:6px 12px;font-size:14px}
+}
+@media (max-width:380px){
+  .bar{gap:6px 8px;padding:10px}
+  .bar .pill{font-size:14px;padding:4px 10px}
+  .bar .kv b{font-size:14px}
 }
 /* จอมอนิเตอร์ */
 .tv{--bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--ink2:#a9b6c9;--ink3:#8a98ad;--line:rgba(255,255,255,.08);--grid:rgba(255,255,255,.07);--axis:#5b6b86;--navy:#e6edf7;
