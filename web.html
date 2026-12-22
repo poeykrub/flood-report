@@ -163,7 +163,7 @@ function jsonp(url) {
     document.head.appendChild(s);
   });
 }
-function showErr(m) { if (MODE === 'bar' && D) return; const e = $('err'); e.textContent = m + (D ? ' (แสดงข้อมูลล่าสุดที่มี)' : ''); e.style.display = 'block'; }
+function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const e = $('err'); e.textContent = m + (D ? ' (แสดงข้อมูลล่าสุดที่มี)' : ''); e.style.display = 'block'; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 setInterval(() => { if (D) render(); }, 30000);
@@ -272,7 +272,11 @@ function weekRows() {
 }
 
 // ---------- แถบหน้าแรก ----------
+const SHOW_DAYS = 3; // แสดงแถบเฉพาะเมื่อคาดว่าน้ำจะขึ้นถึงถนนภายในกี่วัน
 function renderBar(now, h) {
+  const active = ['flood', 'soon', 'risk', 'wet'].indexOf(D.state) >= 0;
+  const near = h.T && h.T - now <= SHOW_DAYS * 864e5;
+  if (D.state === 'nodata' || !(active || near)) { $('app').innerHTML = ''; return postH(true); }
   const last = D.last, gap = last ? Math.round((D.onset - last.v) * 100) : null;
   const ic = h.tone === 'red' ? '🌊' : h.tone === 'yel' ? '⚠️' : '🌊';
   const title = h.T ? (D.state === 'flood' || D.state === 'wet' ? 'คาดว่าน้ำลดพ้นถนน ' : (h.k.indexOf('อาจ') >= 0 ? 'น้ำอาจขึ้นถึงผิวถนน ' : 'น้ำจะขึ้นถึงผิวถนน ')) + h.s : h.k + ' ' + h.big;
@@ -286,9 +290,9 @@ function renderBar(now, h) {
   postH();
 }
 // ส่งความสูงจริงของแถบให้หน้าเว็บป้อมฯ ปรับกรอบให้พอดี
-function postH() {
+function postH(hide) {
   try {
-    const send = () => { const el = document.querySelector('.bar'); if (el) parent.postMessage({ tideBarH: Math.ceil(el.getBoundingClientRect().bottom) + 4 }, '*'); };
+    const send = () => { const el = document.querySelector('.bar'); parent.postMessage({ tideBarH: el ? Math.ceil(el.getBoundingClientRect().bottom) + 4 : -1 }, '*'); };
     send(); setTimeout(send, 300); setTimeout(send, 1500);
     if (!window._rh) { window._rh = 1; addEventListener('resize', send); if (document.fonts) document.fonts.ready.then(send); }
   } catch (e) {}
