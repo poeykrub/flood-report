@@ -276,6 +276,15 @@ function renderBar(now, h) {
     <div class="kv">ระดับน้ำตอนนี้<b>${last ? L(last.v) + ' ม.' + (last.trend > 0 ? ' ↑' : last.trend < 0 ? ' ↓' : '') : '—'}</b></div>
     <div class="kv">${gap !== null && gap <= 0 ? 'ท่วมสูงราว' : 'ต่ำกว่าผิวถนน'}<b>${gap === null ? '—' : Math.abs(gap) + ' ซม.'}</b></div>
     <div class="go">ดูรายละเอียด ›</div></a>`;
+  postH();
+}
+// ส่งความสูงจริงของแถบให้หน้าเว็บป้อมฯ ปรับกรอบให้พอดี
+function postH() {
+  try {
+    const send = () => { const el = document.querySelector('.bar'); if (el) parent.postMessage({ tideBarH: Math.ceil(el.getBoundingClientRect().bottom) + 4 }, '*'); };
+    send(); setTimeout(send, 300); setTimeout(send, 1500);
+    if (!window._rh) { window._rh = 1; addEventListener('resize', send); if (document.fonts) document.fonts.ready.then(send); }
+  } catch (e) {}
 }
 
 // ---------- กราฟระดับน้ำ ----------
