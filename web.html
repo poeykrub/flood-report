@@ -272,7 +272,7 @@ function render() {
 function nextPeak(now) {
   // ใช้ตัวเลขจากตาราง 7 วัน เพื่อให้ตรงกัน
   const x = D.days.find(x => x.start && (x.end || x.start) > now) || D.days.find(x => toMs(x.date) + 864e5 > now && (!x.start || x.start > now));
-  if (x) { const t = x.start && x.start > now ? x.start : (D.peakT > now && dayKey(D.peakT) === dayKey(x.start || toMs(x.date)) ? D.peakT : (x.start || toMs(x.date))); return { v: x.peak, t }; }
+  if (x) { const t = D.peakT > now && dayKey(D.peakT) === dayKey(x.start || toMs(x.date)) ? D.peakT : (x.start || toMs(x.date)); return { v: x.peak, t }; }
   return D.peak !== null && D.peakT > now ? { v: D.peak, t: D.peakT } : null;
 }
 function weekRows() {
