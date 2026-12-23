@@ -93,7 +93,7 @@ let D = null, loadedAt = 0;
 // ---------- โหลดข้อมูล (JSONP ฝังในเส้นทางลิงก์ เหมือนหน้ารายงาน) ----------
 function load() {
   // 1) fetch ปกติ  2) สำรอง: JSONP แบบ ?callback  3) สำรอง: JSONP ฝังในเส้นทางลิงก์
-  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; fixToday(D); loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
   fetch(SCRIPT_URL + '?action=status&t=' + Date.now()).then(r => r.json()).then(ok)
     .catch(() => jsonp(SCRIPT_URL + '?action=status&callback={cb}&t=' + Date.now()).then(ok))
     .catch(() => {
@@ -279,6 +279,17 @@ function mineBox(now) {
       lines.map(l => `<div><span>${l[0]}</span><span style="color:var(${l[2]});text-align:right">${l[1]}</span></div>`).join('') + '</div>';
   }).join('');
   return `<div class="sec"><div class="label">เส้นทางของฉัน · ข้อมูลน้อย (เดาจากรายงาน 1 ครั้ง)</div>${rows}</div>`;
+}
+// วันนี้: ถ้าระบบทายจากน้ำจริงแล้ว ให้กราฟ/รายการ 7 วันใช้ค่าเดียวกับกล่องบนสุด
+function fixToday(d) {
+  if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
+  const k = ms => { const p = parts(ms); return p.y + '-' + String(p.m + 1).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); };
+  const x = d.days.find(y => y.date === k(d.peakT));
+  if (!x) return;
+  x.peak = d.peak; x.peakT = d.peakT; x.approx = false;
+  if (d.onT) x.start = d.onT;
+  if (d.clrT) x.end = d.clrT;
+  x.risk = d.peak >= d.onset ? 'red' : (d.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
 function dayRows() {
   const now = Date.now();
