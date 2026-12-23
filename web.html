@@ -179,6 +179,7 @@ const dayName = ms => { const p = parts(ms); return WD[p.w] + ' ' + p.d + ' ' + 
 const dayKey = ms => { const p = parts(ms); return p.y * 10000 + p.m * 100 + p.d; };
 const when = (ms, now) => { const k = dayKey(ms), n = dayKey(now), t = dayKey(now + 86400000);
   return k === n ? 'วันนี้' : k === t ? 'พรุ่งนี้ (' + dayName(ms) + ')' : dayName(ms); };
+const whenS = (ms, now) => { const k = dayKey(ms); return k === dayKey(now) ? 'วันนี้' : k === dayKey(now + 86400000) ? 'พรุ่งนี้' : dayName(ms); };
 const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' นาที';
   const h = Math.floor(m / 60); if (h < 24) return h + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : '');
   const dd = Math.floor(h / 24); return dd + ' วัน' + (h % 24 ? ' ' + (h % 24) + ' ชม.' : ''); };
@@ -237,7 +238,7 @@ function render() {
   }
   $('app').innerHTML = brand + `<div class="grid"><div class="col">${cd}
      <div class="mini"><div class="c"><h4>ระดับน้ำตอนนี้</h4><div class="v">${lvl}</div><div class="x">${trend}${last ? ' · วัดจริง ' + hm(last.t) : ''}</div></div>
-     <div class="c"><h4>${gapK}</h4><div class="v">${gapV}</div><div class="x">${pk ? 'สูงสุดรอบถัดไป ' + L(pk.v) + ' ม. ราว ' + hm(pk.t) : 'น้ำท่วมถนนเมื่อสูงถึง ' + L(d.onset) + ' ม.'}</div></div></div>
+     <div class="c"><h4>${gapK}</h4><div class="v">${gapV}</div><div class="x">${pk ? 'สูงสุดรอบถัดไป ' + L(pk.v) + ' ม. ราว ' + hm(pk.t) + ' น. ' + whenS(pk.t, Date.now()) : 'น้ำท่วมถนนเมื่อสูงถึง ' + L(d.onset) + ' ม.'}</div></div></div>
      ${innerWidth >= 900 ? src : ''}</div>
      <div class="col"><div class="c"><h4>ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</h4><svg id="c1" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2.5"/></svg>วัดจริง</span>
@@ -279,7 +280,8 @@ function renderBar(now, h) {
   if (D.state === 'nodata' || !(active || near)) { $('app').innerHTML = ''; return postH(true); }
   const last = D.last, gap = last ? Math.round((D.onset - last.v) * 100) : null;
   const ic = h.tone === 'red' ? '🌊' : h.tone === 'yel' ? '⚠️' : '🌊';
-  const title = h.T ? (D.state === 'flood' || D.state === 'wet' ? 'คาดว่าน้ำลดพ้นถนน ' : (h.k.indexOf('อาจ') >= 0 ? 'น้ำอาจขึ้นถึงผิวถนน ' : 'น้ำจะขึ้นถึงผิวถนน ')) + h.s : h.k + ' ' + h.big;
+  const ts = h.T ? whenS(h.T, now) + ' ราว ' + hm(h.T) + ' น.' + (whenS(h.T, now) === 'พรุ่งนี้' ? ' (' + dayName(h.T) + ')' : '') : '';
+  const title = h.T ? (D.state === 'flood' || D.state === 'wet' ? 'คาดว่าน้ำลดพ้นถนน ' : (h.k.indexOf('อาจ') >= 0 ? 'น้ำอาจขึ้นถึงผิวถนน ' : 'น้ำจะขึ้นถึงผิวถนน ')) + ts : h.k + ' ' + h.big;
   const pill = h.T ? (h.T > now ? '⏱ อีก ' + dur(h.T - now) : '⏱ อีกไม่นาน') : (D.state === 'nodata' ? 'ไม่มีข้อมูลสด' : 'ไม่ท่วม 7 วัน');
   $('app').innerHTML = `<a class="bar t-${h.tone}" href="${PAGE_URL}" target="_top">
     <div class="ic">${ic}</div><div class="t"><small>สถานการณ์น้ำ ถ.สุขสวัสดิ์ (หน้าป้อมฯ) · ${esc(h.tag)}</small><b>${esc(title)}</b></div>
