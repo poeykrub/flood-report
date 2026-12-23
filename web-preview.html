@@ -44,7 +44,7 @@ a{color:inherit}
 .adv{margin-top:12px;border-radius:12px;padding:10px 14px;background:#fff;border:1px solid var(--line);font-size:15px;color:var(--ink2)}
 .adv b{display:block;font-size:20px;line-height:1.3;margin-top:2px}
 .sv-y b,.sv-y{color:#b54708}.sv-o b{color:#c4320a}.sv-r b,.sv-x b{color:#b42318}.adv.sv-r,.adv.sv-x{border-color:#fda29b;background:#fff5f4}.adv.sv-o{border-color:#fdba74;background:#fff8f1}.adv.sv-y{border-color:#fedf89;background:#fffcf0}
-.wm .svs{display:block;font-size:12px;font-weight:600;color:#b42318}.wm .svs.y,.wm .svs.o{color:#b54708}
+.wm .svs{display:block;white-space:nowrap;font-size:12px;font-weight:600;color:#b42318}.wm .svs.y,.wm .svs.o{color:#b54708}
 .bar .t .sv{display:block;font-style:normal;font-weight:700;font-size:15px;color:#b42318;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t .sv.y,.bar .t .sv.o{color:#b54708}
 .tv .adv{background:transparent;border-color:rgba(255,255,255,.2);font-size:20px;color:var(--ink2)}.tv .adv b{font-size:30px}
 .t-yel{border-color:var(--yel);background:var(--yelbg)}.t-yel .tag{background:var(--yel)}.t-yel .k,.t-yel .big{color:var(--yeltx)}
@@ -197,9 +197,10 @@ const sev = v => SEV.find(x => v + D.add < x.max) || SEV[SEV.length - 1];
 function advise(now) {
   const wet = D.state === 'flood' || D.state === 'wet';
   if (wet && D.last) { const v = Math.max(D.last.v, D.peak !== null && D.peakT > now ? D.peak : -9); const x = sev(v); return x.c === 'g' ? null : { x, k: 'ตอนนี้', v }; }
-  const pk = nextPeak(now); if (!pk) return null;
+  const h = head(now), dx = h.T ? D.days.find(x => x.start === h.T) || D.days.find(x => x.start && dayKey(x.start) === dayKey(h.T)) : null;
+  const pk = dx ? { v: dx.peak, t: dx.start } : nextPeak(now); if (!pk) return null;
   const x = sev(pk.v); if (x.c === 'g') return null;
-  return { x, k: 'รอบถัดไป ' + whenS(pk.t, now) + ' ราว ' + hm(pk.t) + ' น. คาดสูงสุด ' + L(pk.v) + ' ม.', v: pk.v };
+  return { x, k: 'น้ำขึ้นรอบถัดไป (' + whenS(pk.t, now) + ') คาดสูงสุด ' + L(pk.v) + ' ม.', v: pk.v };
 }
 const whenS = (ms, now) => { const k = dayKey(ms); return k === dayKey(now) ? 'วันนี้' : k === dayKey(now + 86400000) ? 'พรุ่งนี้' : dayName(ms); };
 const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' นาที';
