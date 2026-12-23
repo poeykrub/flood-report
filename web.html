@@ -136,7 +136,7 @@ svg text{font-family:inherit}
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
 const PAGE_URL = 'https://bkkbase.navy.mi.th/site/phrachulachomklao/tidesituation';
-const RELOAD_MS = 10 * 60 * 1000;
+const RELOAD_MS = 60 * 1000;
 const Q = new URLSearchParams(location.search);
 const MODE = Q.has('tv') ? 'tv' : Q.has('bar') ? 'bar' : 'page';
 if (MODE === 'tv') document.body.classList.add('tv');
@@ -224,7 +224,9 @@ function head(now) {
     if (nx) { k = nx.risk === 'red' && !nx.approx ? 'น้ำจะขึ้นถึงผิวถนนในอีก' : 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = nx.start; }
     else { k = '7 วันข้างหน้า'; big = 'ไม่คาดว่าน้ำจะถึงถนน'; s = 'ตามผลคาดการณ์ล่าสุด'; }
   }
-  if (T) {
+  if (T && T <= now && (st === 'soon' || st === 'risk')) {
+    big = 'ใกล้ถึงผิวถนน'; s = 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t) + ' น.';
+  } else if (T) {
     big = T > now ? dur(T - now) : 'อีกไม่นาน';
     s = 'ราว ' + hm(T) + ' น. ' + when(T, now);
   } else if (!big) { big = '—'; s = 'ยังคำนวณเวลาไม่ได้'; }
@@ -235,7 +237,7 @@ function head(now) {
 function render() {
   const now = Date.now(), d = D, h = head(now);
   if (MODE === 'bar') return renderBar(now, h);
-  const upd = 'อัปเดต ' + hm(d.now) + ' น. · ' + dayName(d.now) + '<br>โหลดใหม่อัตโนมัติทุก 10 นาที';
+  const upd = 'อัปเดต ' + hm(d.now) + ' น. · ' + dayName(d.now) + '<br>โหลดใหม่อัตโนมัติทุก 1 นาที';
   const last = d.last;
   const gap = last ? Math.round((d.onset - last.v) * 100) : null;
   const trend = last ? (last.trend > 0 ? '<span class="up">↑ กำลังขึ้น</span>' : last.trend < 0 ? '<span class="dn">↓ กำลังลด</span>' : 'ทรงตัว') : '';

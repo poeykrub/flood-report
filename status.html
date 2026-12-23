@@ -160,12 +160,13 @@ function render() {
     const red = d.risk === 'red';
     pill = red ? 'จะท่วม' : 'เสี่ยง'; pc = red ? 'p-red' : 'p-yel';
     k1 = red ? 'น้ำจะขึ้นถนนในอีก' : 'น้ำอาจขึ้นถนนในอีก';
-    big = d.onT > now ? dur(d.onT - now) : 'อีกไม่นาน'; s1 = tol.replace('{t}', hm(d.onT));
+    if (d.onT > now) { big = dur(d.onT - now); s1 = tol.replace('{t}', hm(d.onT)); }
+    else { big = 'ใกล้ถึงผิวถนน'; s1 = 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t); }
   } else if (st === 'risk') {
     pill = 'เสี่ยง'; pc = 'p-yel'; k1 = 'น้ำอาจขึ้นถึงผิวถนนในอีก';
     const rT = d.riskT || d.onT;
-    big = rT ? (rT > now ? dur(rT - now) : 'อีกไม่นาน') : '—';
-    s1 = 'น้ำสูงสุดราว ' + hm(d.peakT) + ' · คาดใกล้ผิวถนน';
+    big = rT ? (rT > now ? dur(rT - now) : 'ใกล้ถึงผิวถนน') : '—';
+    s1 = rT && rT <= now ? 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t) : 'น้ำสูงสุดราว ' + hm(d.peakT) + ' · คาดใกล้ผิวถนน';
   } else if (st === 'wet') {
     pill = 'น้ำกำลังลด'; pc = 'p-yel'; k1 = 'ถนนอาจยังมีน้ำขัง ลดพ้นในอีก';
     big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? 'ราว ' + hm(d.clrT) : '';
