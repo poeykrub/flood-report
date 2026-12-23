@@ -373,7 +373,8 @@ function fixToday(d) {
   const x = d.days.find(y => dayKey(toMs(y.date)) === dayKey(d.peakT));
   if (!x) return;
   x.peak = d.peak; x.peakT = d.peakT; x.approx = false;
-  if (d.onT) x.start = d.onT;
+  const fp = (d.past || []).find(p => p[1] >= d.onset && p[0] > d.peakT - 6 * 3600000);
+  if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
   x.risk = d.peak >= d.onset ? 'red' : (d.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
