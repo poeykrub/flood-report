@@ -147,7 +147,7 @@ let D = null, loadedAt = 0;
 
 // ---------- โหลดข้อมูล (ชุดเดียวกับ status.html) ----------
 function load() {
-  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; fixToday(D); loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
   fetch(SCRIPT_URL + '?action=status&t=' + Date.now()).then(r => r.json()).then(ok)
     .catch(() => jsonp(SCRIPT_URL + '?action=status&callback={cb}&t=' + Date.now()).then(ok))
     .catch(() => {
@@ -364,6 +364,16 @@ function chartToday(c, now, tv) {
   el(c, 'line', { x1: nx, x2: nx, y1: y0, y2: y1, stroke: A });
   el(c, 'text', { x: nx + 5, y: y0 + fs, 'font-size': fs, fill: T, stroke: S, 'stroke-width': 3, 'paint-order': 'stroke' }, 'ตอนนี้');
   if (d.last) el(c, 'circle', { cx: X(d.last.t), cy: Y(d.last.v), r: tv ? 8 : 6, fill: B, stroke: S, 'stroke-width': 2 });
+}
+// วันนี้: ถ้าระบบทายจากน้ำจริงแล้ว ให้ตาราง 7 วันใช้ค่าเดียวกับกล่องสถานะ
+function fixToday(d) {
+  if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
+  const x = d.days.find(y => dayKey(toMs(y.date)) === dayKey(d.peakT));
+  if (!x) return;
+  x.peak = d.peak; x.peakT = d.peakT; x.approx = false;
+  if (d.onT) x.start = d.onT;
+  if (d.clrT) x.end = d.clrT;
+  x.risk = d.peak >= d.onset ? 'red' : (d.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 
