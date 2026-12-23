@@ -39,6 +39,7 @@ h1{font-size:17px;font-weight:600;margin:0;line-height:1.35;color:#fff}
 .pill{font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;background:rgba(255,255,255,.24)}
 .big{font-size:36px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:2px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sevl{margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.18);font-size:14px;font-weight:600;line-height:1.45}
 .tile{background:var(--card);border-radius:12px;padding:9px 11px;min-width:0;border-top:3px solid var(--blue)}
 .tile .k{font-size:12px;color:var(--ink2)}.tile .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.tile .s{font-size:12px;color:var(--ink2)}
 .vt .tile{background:var(--soft);border-top:0}.vt .tile .k,.vt .tile .s{color:var(--softtx)}
@@ -129,6 +130,15 @@ const dayName = ms => { const p = parts(ms); return WD[p.w] + ' ' + p.d + ' ' + 
 const sameDay = (a, b) => { const p = parts(a), q = parts(b); return p.y === q.y && p.m === q.m && p.d === q.d; };
 const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' นาที'; const h = Math.floor(m / 60); return h + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : ''); };
 const L = v => (v + D.add).toFixed(2);
+// ระดับความรุนแรงตามความสูงน้ำ (ม. ฐานเดียวกับตาราง ทร.) — ปรับตัวเลข max ได้ที่นี่
+const SEV = [
+  { max: 3.24, ico: '🟢', t: 'ผ่านได้ปกติ', a: '', tx: '--grntx' },
+  { max: 3.30, ico: '🟡', t: 'น้ำเอ่อผิวถนน', a: 'ผ่านได้ ขับช้าๆ', tx: '--yeltx' },
+  { max: 3.40, ico: '🟠', t: 'ระดับข้อเท้า', a: 'มอเตอร์ไซค์ระวัง', tx: '--yeltx' },
+  { max: 3.55, ico: '🔴', t: 'มอเตอร์ไซค์และรถเก๋งเตี้ยไม่ควรผ่าน', a: '', tx: '--redtx' },
+  { max: 99, ico: '⛔', t: 'รถเล็กห้ามผ่าน', a: '', tx: '--redtx' }];
+const sev = v => SEV.find(s => v + D.add < s.max) || SEV[SEV.length - 1];
+const sevTxt = s => s.ico + ' ' + s.t + (s.a ? ' · ' + s.a : '');
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; }
@@ -137,7 +147,7 @@ function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/
 function render() {
   const now = Date.now();
   const d = D, on = d.onset, cl = d.clear;
-  $('upd').textContent = 'อัปเดต ' + hm(d.now) + ' · โหลดใหม่ทุก 10 นาที';
+  $('upd').textContent = 'อัปเดต ' + hm(d.now) + ' · โหลดใหม่ทุก 1 นาที';
   $('foot').textContent = 'ระดับน้ำ: สถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ: กรมอุทกศาสตร์ · ท่วมเมื่อ ' + L(on) + ' ม. ลดพ้นเมื่อต่ำกว่า ' + L(cl) + ' ม.';
 
   let pill, pc, k1, big, s1;
@@ -167,6 +177,14 @@ function render() {
     s1 = nx ? 'รอบถัดไปที่อาจท่วม: ' + dayName(nx.start) + ' ราว ' + hm(nx.start) : '7 วันข้างหน้าไม่คาดว่าจะท่วม';
   }
 
+  // ระดับความรุนแรง: ท่วมอยู่ = ตามน้ำตอนนี้ (และสูงสุดที่คาด) · จะท่วม/เสี่ยง = ตามสูงสุดที่คาด
+  let sv = '';
+  const pk = d.ahead.length ? Math.max(...d.ahead.map(p => p[1])) : d.peak;
+  if (st === 'flood' && d.last) {
+    const a = sev(d.last.v), b = pk !== null && pk > d.last.v ? sev(pk) : null;
+    sv = 'ตอนนี้: ' + sevTxt(a) + (b && b !== a ? '<br>คาดสูงสุด: ' + sevTxt(b) : '');
+  } else if ((st === 'soon' || st === 'risk') && pk !== null) sv = 'คาดสูงสุด: ' + sevTxt(sev(pk));
+
   // การ์ดเล็ก
   let tA, tB;
   const sc = css({ 'p-red': '--red', 'p-yel': '--yel', 'p-grn': '--grn' }[pc] || '--gray');
@@ -188,7 +206,7 @@ function render() {
 
   $('app').innerHTML =
     `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
-     <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div></div>
+     <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div>${sv ? '<div class="sevl">' + sv + '</div>' : ''}</div>
      <div class="grid2">${tA}${tB}</div>
      <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
@@ -197,10 +215,16 @@ function render() {
      <div class="sec"><div class="label">7 วันข้างหน้า · ระดับสูงสุดที่คาด (ม.)</div><svg id="c2" viewBox="0 0 380 230" width="100%" role="img" aria-label="ผลทาย 7 วัน"></svg>
      <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--grn')}"/></svg>ผ่านได้</span>
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--yel')}"/></svg>เสี่ยง</span>
-     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--red')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div></div>
+     <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--red')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div>${dayRows()}</div>
      <div class="sec plain vt"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">${verifyTiles()}</div></div>
      <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
   chartToday(now); chartDays(now);
+}
+function dayRows() {
+  const r = D.days.filter(x => x.risk !== 'green');
+  if (!r.length) return '';
+  return '<div class="list" style="margin-top:8px">' + r.map(x => { const s = sev(x.peak);
+    return `<div><span>${dayName(toMs(x.date))}${x.start ? ' · ' + hm(x.start) + (x.end && x.risk !== 'yellow' && !x.approx ? '–' + hm(x.end) : '') : ''}</span><span style="color:var(${s.tx});text-align:right">${s.ico} ${esc(s.t)}</span></div>`; }).join('') + '</div>';
 }
 function tile(k, v, s, c) { return `<div class="tile"${c ? ' style="border-top-color:' + c + '"' : ''}><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`; }
 function verifyTiles() {
