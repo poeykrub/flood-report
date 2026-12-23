@@ -190,7 +190,7 @@ function render() {
   // การ์ดเล็ก
   let tA, tB;
   const sc = css({ 'p-red': '--red', 'p-yel': '--yel', 'p-grn': '--grn' }[pc] || '--gray');
-  if ((st === 'flood' || st === 'soon' || st === 'wet') && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT), sc);
+  if (st === 'soon' && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT), sc);
   else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'คาดราว ' + hm(d.peakT), sc);
   else if (d.last && d.last.trend > 0) tA = tile('น้ำสูงสุดรอบนี้', 'ยังขึ้นอยู่', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
   else if (d.last && d.last.trend === 0) tA = tile('น้ำสูงสุดรอบนี้', 'ทรงตัว', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
@@ -202,7 +202,7 @@ function render() {
   if (d.last) {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
-    tB = tile(gap > 0 ? 'อีก ' + gap + ' ซม. ถึงผิวถนน' : 'ท่วมถนนสูงราว ' + (-gap) + ' ซม.', 'ระดับน้ำ ' + L(d.last.v) + ' ม.' + arrow,
+    tB = tile(gap > 0 ? 'อีก ' + gap + ' ซม. ถึงผิวถนน' : gap === 0 ? 'น้ำเพิ่งถึงผิวถนน' : 'ท่วมถนนสูงราว ' + (-gap) + ' ซม.', 'ระดับน้ำ ' + L(d.last.v) + ' ม.' + arrow,
       'สถานีป้อมพระจุลฯ · วัดจริง ' + hm(d.last.t));
   } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
 
@@ -272,10 +272,11 @@ function mineBox(now) {
       let e = (x.end || x.start + 3 * 3600000);
       if (x.date === todayKey && D.clrT && (D.state === 'flood' || D.state === 'wet')) e = D.clrT;
       e += sp.endOff * 60000;
-      const may = x.risk === 'yellow';
+      const may = x.risk === 'yellow' || x.peak < D.onset, sv = sev(x.peak);
+      const tag = may ? '🟡 อาจมีน้ำ' : sv.ico + ' ' + sv.t, col = may ? '--yeltx' : sv.tx;
       if (x.date === todayKey && now > e) return [lab, '✅ ผ่านได้แล้ว · น้ำลดราว ' + hm(e), '--grntx'];
-      if (x.date === todayKey && now >= s) return [lab, (may ? '🟡 อาจมีน้ำ' : '🔴 ไม่ควรผ่าน') + ' ถึงราว ' + hm(e), may ? '--yeltx' : '--redtx'];
-      return [lab, (may ? '🟡 อาจมีน้ำ ' : '🔴 ไม่ควรผ่าน ') + hm(s) + '–' + hm(e), may ? '--yeltx' : '--redtx'];
+      if (x.date === todayKey && now >= s) return [lab, tag + ' ถึงราว ' + hm(e), col];
+      return [lab, tag + ' ' + hm(s) + '–' + hm(e), col];
     });
     return `<div class="label" style="margin:8px 0 2px;font-weight:600;color:var(--ink)">📍 ${esc(sp.name)}</div><div class="list">` +
       lines.map(l => `<div><span>${l[0]}</span><span style="color:var(${l[2]});text-align:right">${l[1]}</span></div>`).join('') + '</div>';
