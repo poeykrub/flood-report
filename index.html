@@ -84,11 +84,11 @@
 // ====== ตั้งค่า ======
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
 // จุดที่รู้จัก (ถ้าเพิ่มจุดในแท็บ Spots ให้เพิ่มที่นี่ด้วย เพื่อให้หน้าเว็บจับคู่ได้เอง)
-const SPOTS = [
-  { name: 'จุดกล้อง (แหลมฟ้าผ่า)', lat: 13.5676, lon: 100.5730 },
-  { name: 'วัดแหลมฟ้าผ่า (น้ำล้นจากคลอง)', lat: null, lon: null },
-  { name: 'จุดใหม่ 1', lat: 13.567079, lon: 100.544454 },
-  { name: 'จุดใหม่ 2', lat: 13.56479, lon: 100.537068 }
+let SPOTS = [   // ค่าสำรอง — หน้าเว็บจะโหลดรายชื่อล่าสุดจากแท็บ Spots เอง
+  { name: 'หมวดเรือที่ 3 (จุดกล้อง)', lat: 13.5676, lon: 100.5730 },
+  { name: 'ปากซอยบ้านล่าง', lat: 13.563439, lon: 100.532705 },
+  { name: 'หน้า อบต.', lat: 13.574321, lon: 100.535223 },
+  { name: 'ช่วง ม.เมืองป้อมฯ – 7-Eleven ชนากานต์', lat: 13.5885, lon: 100.5790 }
 ];
 const MATCH_M = 100;
 // =====================
@@ -159,6 +159,21 @@ if (!code) {
 }
 
 updateSpot();
+// โหลดรายชื่อจุดล่าสุดจากแท็บ Spots (จุดที่เพิ่ม/แก้ชื่อในชีต จะขึ้นเองโดยไม่ต้องแก้หน้าเว็บ)
+(function loadSpots() {
+  if (!code) return;
+  const num = v => (v === '' || v === null || v === undefined || isNaN(+v)) ? null : +v;
+  const ok = o => {
+    if (!o || !o.ok || !Array.isArray(o.spots) || !o.spots.length) return;
+    SPOTS = o.spots.filter(s => s.name).map(s => ({ name: s.name, lat: num(s.lat), lon: num(s.lon) }));
+    updateSpot();
+  };
+  const url = SCRIPT_URL + '?c=' + encodeURIComponent(code) + '&t=' + Date.now();
+  fetch(url).then(r => r.json()).then(ok).catch(() => {
+    const cb = 'sp' + Date.now(); window[cb] = o => { delete window[cb]; ok(o); };
+    const s = document.createElement('script'); s.src = url + '&callback=' + cb; document.head.appendChild(s);
+  });
+})();
 if ('geolocation' in navigator) {
   navigator.geolocation.watchPosition(p => {
     pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
