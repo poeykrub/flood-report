@@ -226,9 +226,9 @@ function stepsBox(now) {
   // ทำเส้นให้เรียบ: มัธยฐานช่วง ±15 นาที (ตัดจุดกระโดดของเส้นคาด)
   const sm = E.map(p => { const w = E.filter(q => Math.abs(q[0] - p[0]) <= 15 * 60000).map(q => q[1]).sort((a, b) => a - b); return [p[0], w[Math.floor(w.length / 2)]]; });
   let pk = 0; sm.forEach((p, i) => { if (p[1] > sm[pk][1]) pk = i; });
-  // ให้ยอดเส้นตรงกับน้ำสูงสุดที่ทายไว้ของวันนั้น (เส้นคาดมักตัดยอดต่ำไป) — เฉพาะตอนยังไม่ได้ทายจากน้ำจริง
+  // ให้ยอดเส้นตรงกับน้ำสูงสุดที่ทายไว้ของวันนั้น (เส้นคาดมักตัดยอดต่ำไป) — เฉพาะรอบที่ยังไม่เริ่ม
   const dd = D.days.find(x => sameDay(toMs(x.date), sm[pk][0]));
-  if (!D.nowcast && dd && dd.peak > sm[pk][1] && dd.peak - sm[pk][1] < 0.2) {
+  if (E[0][0] > now && dd && dd.peak > sm[pk][1] && dd.peak - sm[pk][1] < 0.2) {
     const d = dd.peak - sm[pk][1], tp = sm[pk][0];
     sm.forEach(p => { p[1] += d * Math.max(0, 1 - Math.abs(p[0] - tp) / (90 * 60000)); });
   }
