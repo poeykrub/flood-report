@@ -41,6 +41,11 @@ a{color:inherit}
 .cd .k{font-size:17px;font-weight:600;color:var(--grntx)}
 .cd .big{font-size:52px;font-weight:700;line-height:1.1;color:var(--grntx);font-variant-numeric:tabular-nums}
 .cd .s{font-size:16px;color:var(--ink);margin-top:4px}
+.adv{margin-top:12px;border-radius:12px;padding:10px 14px;border:1px solid #fda29b;background:#fff5f4;font-size:15px;color:var(--ink2)}
+.adv b{display:block;font-size:20px;line-height:1.3;margin-top:2px;color:#b42318}
+.adv.sv-y,.adv.sv-o{border-color:#fedf89;background:#fffcf0}.adv.sv-y b{color:#b54708}.adv.sv-o b{color:#c4320a}
+.bar .t .sv{display:block;font-style:normal;font-weight:700;font-size:15px;color:#b42318;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t .sv.y{color:#b54708}.bar .t .sv.o{color:#c4320a}
+.tv .adv{background:transparent;border-color:rgba(255,255,255,.25);font-size:20px;color:var(--ink2)}.tv .adv b{font-size:30px;color:#f97066}.tv .adv.sv-y b,.tv .adv.sv-o b{color:#fdb022}
 .t-yel{border-color:var(--yel);background:var(--yelbg)}.t-yel .tag{background:var(--yel)}.t-yel .k,.t-yel .big{color:var(--yeltx)}
 .t-red{border-color:var(--red);background:var(--redbg)}.t-red .tag{background:var(--red)}.t-red .k,.t-red .big{color:var(--redtx)}
 .t-gray{border-color:var(--gray);background:var(--graybg)}.t-gray .tag{background:var(--gray)}.t-gray .k,.t-gray .big{color:var(--graytx)}
@@ -179,6 +184,20 @@ const dayName = ms => { const p = parts(ms); return WD[p.w] + ' ' + p.d + ' ' + 
 const dayKey = ms => { const p = parts(ms); return p.y * 10000 + p.m * 100 + p.d; };
 const when = (ms, now) => { const k = dayKey(ms), n = dayKey(now), t = dayKey(now + 86400000);
   return k === n ? 'วันนี้' : k === t ? 'พรุ่งนี้ (' + dayName(ms) + ')' : dayName(ms); };
+// ป้ายคำแนะนำรถตามระดับน้ำที่วัดได้จริง (ม. ฐานเดียวกับตาราง ทร.) — ให้ตรงกับ status.html
+const SEV = [
+  { max: 3.24, ico: '🟢', t: 'ผ่านได้ปกติ', c: 'g' },
+  { max: 3.30, ico: '🟡', t: 'น้ำเอ่อผิวถนน · ผ่านได้ ขับช้าๆ', c: 'y' },
+  { max: 3.40, ico: '🟠', t: 'ระดับข้อเท้า · มอเตอร์ไซค์ระวัง', c: 'o' },
+  { max: 3.55, ico: '🔴', t: 'มอเตอร์ไซค์และรถเก๋งเตี้ยไม่ควรผ่าน', c: 'r' },
+  { max: 99, ico: '⛔', t: 'รถเล็กห้ามผ่าน', c: 'x' }];
+const sev = v => SEV.find(x => v + D.add < x.max) || SEV[SEV.length - 1];
+// แสดงเฉพาะตอนน้ำขึ้นถึงถนนแล้วจริง
+function advise() {
+  if (!D.last) return null;
+  const x = sev(D.last.v); if (x.c === 'g') return null;
+  return { x, k: 'ระดับน้ำตอนนี้ ' + L(D.last.v) + ' ม. (วัดจริง ' + hm(D.last.t) + ' น.)' };
+}
 const whenS = (ms, now) => { const k = dayKey(ms); return k === dayKey(now) ? 'วันนี้' : k === dayKey(now + 86400000) ? 'พรุ่งนี้' : dayName(ms); };
 const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' นาที';
   const h = Math.floor(m / 60); if (h < 24) return h + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : '');
@@ -224,7 +243,7 @@ function render() {
   const gapK = gap === null ? 'ต่ำกว่าผิวถนน' : gap > 0 ? 'ต่ำกว่าผิวถนน' : 'น้ำท่วมถนนสูงราว';
   const gapV = gap === null ? '—' : Math.abs(gap) + ' ซม.';
   const pk = nextPeak(now);
-  const cd = `<div class="c cd t-${h.tone}"><span class="tag">${esc(h.tag)}</span><div class="k">${esc(h.k)}</div><div class="big">${esc(MODE === 'tv' && h.T && h.T > now ? durShort(h.T - now) : h.big)}</div><div class="s">${esc(h.s)}</div></div>`;
+  const cd = `<div class="c cd t-${h.tone}"><span class="tag">${esc(h.tag)}</span><div class="k">${esc(h.k)}</div><div class="big">${esc(MODE === 'tv' && h.T && h.T > now ? durShort(h.T - now) : h.big)}</div><div class="s">${esc(h.s)}</div>${(() => { const a = advise(); return a ? `<div class="adv sv-${a.x.c}">${esc(a.k)}<b>${a.x.ico} ${esc(a.x.t)}</b></div>` : ''; })()}</div>`;
   const brand = `<div class="head"><div class="brand"><img src="logo.png" alt="ป้อมพระจุลจอมเกล้า"><div><h1>สถานการณ์น้ำ ถนนสุขสวัสดิ์</h1><div class="sub">ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด (โรงเรียนป้อมพระจุลจอมเกล้า) ต.แหลมฟ้าผ่า</div></div></div><div class="upd">${upd}${MODE === 'tv' ? '' : ' <button id="rl">โหลดใหม่</button>'}</div></div>`;
   const src = `<div class="c src">แหล่งข้อมูล: ระดับน้ำจากสถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ กรมอุทกศาสตร์ ทร. · ระดับตามตารางน้ำ ทร. · ท่วมเมื่อ ${L(d.onset)} ม. ลดพ้นเมื่อต่ำกว่า ${L(d.clear)} ม.<br><b>ข้อมูลประมาณการ ใช้ประกอบการตัดสินใจเท่านั้น</b></div>`;
   if (MODE === 'tv') {
@@ -251,9 +270,10 @@ function render() {
   chartToday($('c1'), now, false);
 }
 function nextPeak(now) {
-  if (D.peak !== null && D.peakT > now) return { v: D.peak, t: D.peakT };
-  const x = D.days.find(x => x.start && x.start > now) || D.days.find(x => toMs(x.date) > now);
-  return x ? { v: x.peak, t: x.start || toMs(x.date) } : null;
+  // ใช้ตัวเลขจากตาราง 7 วัน เพื่อให้ตรงกัน
+  const x = D.days.find(x => x.start && (x.end || x.start) > now) || D.days.find(x => toMs(x.date) + 864e5 > now && (!x.start || x.start > now));
+  if (x) { const t = x.start && x.start > now ? x.start : (D.peakT > now && dayKey(D.peakT) === dayKey(x.start || toMs(x.date)) ? D.peakT : (x.start || toMs(x.date))); return { v: x.peak, t }; }
+  return D.peak !== null && D.peakT > now ? { v: D.peak, t: D.peakT } : null;
 }
 function weekRows() {
   return D.days.map(x => {
@@ -284,7 +304,7 @@ function renderBar(now, h) {
   const title = h.T ? (D.state === 'flood' || D.state === 'wet' ? 'คาดว่าน้ำลดพ้นถนน ' : (h.k.indexOf('อาจ') >= 0 ? 'น้ำอาจขึ้นถึงผิวถนน ' : 'น้ำจะขึ้นถึงผิวถนน ')) + ts : h.k + ' ' + h.big;
   const pill = h.T ? (h.T > now ? '⏱ อีก ' + dur(h.T - now) : '⏱ อีกไม่นาน') : (D.state === 'nodata' ? 'ไม่มีข้อมูลสด' : 'ไม่ท่วม 7 วัน');
   $('app').innerHTML = `<a class="bar t-${h.tone}" href="${PAGE_URL}" target="_top">
-    <div class="ic">${ic}</div><div class="t"><small>สถานการณ์น้ำ ถ.สุขสวัสดิ์ (หน้าป้อมฯ) · ${esc(h.tag)}</small><b>${esc(title)}</b></div>
+    <div class="ic">${ic}</div><div class="t"><small>สถานการณ์น้ำ ถ.สุขสวัสดิ์ (หน้าป้อมฯ) · ${esc(h.tag)}</small><b>${esc(title)}</b>${(() => { const a = advise(); return a ? `<em class="sv ${a.x.c}">${a.x.ico} ${esc(a.x.t)}</em>` : ''; })()}</div>
     <div class="pill">${esc(pill)}</div>
     <div class="kv">ระดับน้ำตอนนี้<b>${last ? L(last.v) + ' ม.' + (last.trend > 0 ? ' ↑' : last.trend < 0 ? ' ↓' : '') : '—'}</b></div>
     <div class="kv">${gap !== null && gap <= 0 ? 'ท่วมสูงราว' : 'ต่ำกว่าผิวถนน'}<b>${gap === null ? '—' : Math.abs(gap) + ' ซม.'}</b></div>
