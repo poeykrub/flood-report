@@ -221,7 +221,8 @@ function render() {
   chartToday(now); chartDays(now);
 }
 function dayRows() {
-  const r = D.days.filter(x => x.risk !== 'green');
+  const now = Date.now();
+  const r = D.days.filter(x => x.risk !== 'green' && x.start && (x.end || x.start) > now);
   if (!r.length) return '';
   return '<div class="list" style="margin-top:8px">' + r.map(x => { const s = sev(x.peak);
     return `<div><span>${dayName(toMs(x.date))}${x.start ? ' · ' + hm(x.start) + (x.end && x.risk !== 'yellow' && !x.approx ? '–' + hm(x.end) : '') : ''}</span><span style="color:var(${s.tx});text-align:right">${s.ico} ${esc(s.t)}</span></div>`; }).join('') + '</div>';
