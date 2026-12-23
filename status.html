@@ -163,7 +163,8 @@ function render() {
     big = d.onT > now ? dur(d.onT - now) : 'อีกไม่นาน'; s1 = tol.replace('{t}', hm(d.onT));
   } else if (st === 'risk') {
     pill = 'เสี่ยง'; pc = 'p-yel'; k1 = 'น้ำอาจขึ้นถึงผิวถนนในอีก';
-    big = d.riskT ? (d.riskT > now ? dur(d.riskT - now) : 'อีกไม่นาน') : '—';
+    const rT = d.riskT || d.onT;
+    big = rT ? (rT > now ? dur(rT - now) : 'อีกไม่นาน') : '—';
     s1 = 'น้ำสูงสุดราว ' + hm(d.peakT) + ' · คาดใกล้ผิวถนน';
   } else if (st === 'wet') {
     pill = 'น้ำกำลังลด'; pc = 'p-yel'; k1 = 'ถนนอาจยังมีน้ำขัง ลดพ้นในอีก';

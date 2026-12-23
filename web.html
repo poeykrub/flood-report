@@ -216,7 +216,7 @@ function head(now) {
   if (st === 'flood') { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
   else if (st === 'soon') { const red = d.risk === 'red'; tone = red ? 'red' : 'yel'; tag = red ? 'น้ำกำลังจะขึ้นถนน' : 'เสี่ยงน้ำขึ้นถนน';
     k = red ? 'น้ำจะขึ้นถึงผิวถนนในอีก' : 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.onT; }
-  else if (st === 'risk') { tone = 'yel'; tag = 'เสี่ยงน้ำขึ้นถนน'; k = 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.riskT; }
+  else if (st === 'risk') { tone = 'yel'; tag = 'เสี่ยงน้ำขึ้นถนน'; k = 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.riskT || d.onT; }
   else if (st === 'wet') { tone = 'yel'; tag = 'น้ำกำลังลด'; k = 'ถนนอาจยังมีน้ำขัง ลดพ้นในอีก'; T = d.clrT; }
   else {
     const nx = d.days.find(x => x.risk !== 'green' && x.start && (x.end || x.start) > now);
