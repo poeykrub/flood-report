@@ -207,7 +207,7 @@ function render() {
   $('app').innerHTML =
     `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
      <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div>${sv ? '<div class="sevl">' + sv + '</div>' : ''}</div>
-     <div class="grid2">${tA}${tB}</div>${stepsBox(now)}${mineBox(now)}
+     <div class="grid2">${tA}${tB}</div>${mineBox(now)}
      <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
      <span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2" stroke-dasharray="2 3"/></svg>คาด</span>
