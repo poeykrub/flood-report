@@ -59,6 +59,22 @@ h1{font-size:17px;font-weight:600;margin:0;line-height:1.35;color:#fff}
 svg text{font-family:inherit}
 #err{display:none;background:var(--redbg);color:var(--redtx);border-radius:10px;padding:8px 10px;font-size:13px;margin:0 12px 8px}
 .skel{color:var(--ink3);padding:30px 0;text-align:center}
+
+/* การ์ดใหญ่: พื้นอ่อน ขอบสีตามสถานะ (แบบหน้าเว็บป้อม) */
+:root{--grnbg:#eaf6ef;--yelbg:#fdf4e3;--graybg:#eef1f1}
+@media (prefers-color-scheme:dark){:root{--grnbg:#12301f;--yelbg:#33270c;--graybg:#22302f}}
+.hero{color:var(--ink);border:2px solid var(--grn);background:var(--grnbg)}
+.hero .label{color:var(--ink2);opacity:1}
+.hero .pill{color:#fff;background:var(--grn);font-size:14px;padding:3px 14px}
+.hero .k1{font-size:16px;font-weight:600;margin-top:10px;color:var(--grntx)}
+.hero .big{font-size:42px;font-weight:700;line-height:1.15;color:var(--grntx)}
+.hero .s1{font-size:15px;color:var(--ink);margin-top:2px}
+.h-red{border-color:var(--red);background:var(--redbg);color:var(--ink)}.h-red .pill{background:var(--red)}.h-red .k1,.h-red .big{color:var(--redtx)}
+.h-yel{border-color:var(--yel);background:var(--yelbg);color:var(--ink)}.h-yel .pill{background:var(--yel)}.h-yel .k1,.h-yel .big{color:var(--yeltx)}
+.h-gray{border-color:var(--gray);background:var(--graybg);color:var(--ink)}.h-gray .pill{background:var(--gray)}.h-gray .k1,.h-gray .big{color:var(--ink2)}
+.hero .sevl{background:var(--card);border:1px solid var(--line);font-weight:400;color:var(--ink2);font-size:14px;margin-top:12px;padding:9px 12px}
+.hero .sevl b{display:block;font-size:19px;line-height:1.35;margin:2px 0}
+.hero .sevl span{display:block}
 </style>
 </head>
 <body>
@@ -144,6 +160,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; }
 
 // ---------- แสดงผล ----------
+const PILL_TX = { 'ท่วมอยู่': 'ตอนนี้น้ำท่วมถนน', 'จะท่วม': 'น้ำกำลังจะขึ้นถนน', 'เสี่ยง': 'เสี่ยงน้ำขึ้นถนน', 'น้ำกำลังลด': 'น้ำกำลังลด', 'ไม่มีข้อมูลสด': 'ไม่มีข้อมูลระดับน้ำสด', 'ผ่านได้': 'ตอนนี้น้ำไม่ท่วมถนน' };
 function render() {
   const now = Date.now();
   const d = D, on = d.onset, cl = d.clear;
@@ -182,10 +199,13 @@ function render() {
   // ระดับความรุนแรง: ท่วมอยู่ = ตามน้ำตอนนี้ (และสูงสุดที่คาด) · จะท่วม/เสี่ยง = ตามสูงสุดที่คาด
   let sv = '';
   const pk = d.ahead.length ? Math.max(...d.ahead.map(p => p[1])) : d.peak;
-  if (st === 'flood' && d.last) {
-    const a = sev(d.last.v), b = pk !== null && pk > d.last.v ? sev(pk) : null;
-    sv = 'ตอนนี้: ' + sevTxt(a) + (b && b !== a ? '<br>คาดสูงสุด: ' + sevTxt(b) : '');
-  } else if ((st === 'soon' || st === 'risk') && pk !== null) sv = 'คาดสูงสุด: ' + sevTxt(sev(pk));
+  if (d.last) {
+    const a = sev(d.last.v), b = pk !== null && pk > d.last.v && (st === 'flood' || st === 'soon' || st === 'risk') ? sev(pk) : null;
+    const main = a !== SEV[0] ? a : b;
+    if (main) sv = '<div class="sevl"><span>ระดับน้ำตอนนี้ ' + L(d.last.v) + ' ม. (วัดจริง ' + hm(d.last.t) + ' น.)</span>' +
+      '<b style="color:var(' + main.tx + ')">' + (main === a ? '' : 'คาดสูงสุด: ') + sevTxt(main) + '</b>' +
+      (main === a && b && b !== a ? '<span>คาดสูงสุด: ' + sevTxt(b) + '</span>' : '') + '</div>';
+  }
 
   // การ์ดเล็ก
   let tA, tB;
@@ -202,13 +222,14 @@ function render() {
   if (d.last) {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
-    tB = tile(gap > 0 ? 'อีก ' + gap + ' ซม. ถึงผิวถนน' : gap === 0 ? 'น้ำเพิ่งถึงผิวถนน' : 'ท่วมถนนสูงราว ' + (-gap) + ' ซม.', 'ระดับน้ำ ' + L(d.last.v) + ' ม.' + arrow,
-      'สถานีป้อมพระจุลฯ · วัดจริง ' + hm(d.last.t));
+    const tw = d.last.trend > 0 ? 'กำลังขึ้น ↑' : d.last.trend < 0 ? 'กำลังลด ↓' : 'ทรงตัว';
+    tB = tile(gap > 0 ? 'ต่ำกว่าผิวถนน' : gap === 0 ? 'น้ำถึงผิวถนนแล้ว' : 'น้ำท่วมถนนสูงราว', gap > 0 ? gap + ' ซม.' : gap === 0 ? 'เพิ่งถึงผิวถนน' : (-gap) + ' ซม.',
+      (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
   } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
 
   $('app').innerHTML =
-    `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
-     <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div>${sv ? '<div class="sevl">' + sv + '</div>' : ''}</div>
+    `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><span class="pill">${PILL_TX[pill] || pill}</span><div class="label">${dayName(now)}</div></div>
+     <div class="k1">${k1}</div><div class="big">${big}</div><div class="s1">${esc(s1)}</div>${sv}</div>
      <div class="grid2">${tA}${tB}</div>${mineBox(now)}
      <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
