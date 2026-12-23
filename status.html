@@ -207,7 +207,7 @@ function render() {
   $('app').innerHTML =
     `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><div class="label">สถานะตอนนี้ · ${dayName(now)}</div><span class="pill">${pill}</span></div>
      <div class="label" style="margin-top:8px">${k1}</div><div class="big">${big}</div><div class="label">${esc(s1)}</div>${sv ? '<div class="sevl">' + sv + '</div>' : ''}</div>
-     <div class="grid2">${tA}${tB}</div>${mineBox(now)}
+     <div class="grid2">${tA}${tB}</div>${stepsBox(now)}${mineBox(now)}
      <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
      <span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2" stroke-dasharray="2 3"/></svg>คาด</span>
@@ -220,6 +220,36 @@ function render() {
      <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
   chartToday(now); chartDays(now);
 }
+// ---------- ⓘ ระดับน้ำตามเวลา (รอบน้ำท่วมถัดไป) ----------
+function stepsBox(now) {
+  const E = D.evt; if (!E || E.length < 3) return '';
+  // ทำเส้นให้เรียบ: มัธยฐานช่วง ±15 นาที (ตัดจุดกระโดดของเส้นคาด)
+  const sm = E.map(p => { const w = E.filter(q => Math.abs(q[0] - p[0]) <= 15 * 60000).map(q => q[1]).sort((a, b) => a - b); return [p[0], w[Math.floor(w.length / 2)]]; });
+  let pk = 0; sm.forEach((p, i) => { if (p[1] > sm[pk][1]) pk = i; });
+  const seg = [];
+  sm.forEach((p, i) => {
+    let k = SEV.indexOf(sev(p[1]));
+    if (k === 0 && i > pk && p[1] >= D.clear) k = 1;   // ขาลง: ต่ำกว่าเกณฑ์ท่วมแต่ถนนยังมีน้ำค้าง จนกว่าจะต่ำกว่าเกณฑ์ลด
+    const L0 = seg[seg.length - 1];
+    if (L0 && L0.k === k) L0.e = p[0]; else seg.push({ k: k, s: p[0], e: p[0], fall: i > pk });
+  });
+  if (seg.length < 2) return '';
+  const r5 = ms => Math.round(ms / 300000) * 300000;
+  const first = seg.find(x => x.k > 0);
+  const dl = sameDay(first.s, now) ? 'วันนี้' : sameDay(first.s, now + 86400000) ? 'พรุ่งนี้' : dayName(first.s);
+  const rows = seg.map((x, i) => {
+    const s = SEV[x.k], nx = seg[i + 1];
+    let tm;
+    if (i === 0 && x.k === 0) tm = 'ก่อน ' + hm(r5(nx.s));
+    else if (!nx) tm = (x.k === 0 ? 'หลัง ' : 'ตั้งแต่ ') + hm(r5(x.s));
+    else tm = hm(r5(x.s)) + '–' + hm(r5(nx.s));
+    const cur = now >= x.s && (!nx || now < nx.s);
+    const lab = s.ico + ' ' + esc(s.t) + (s.a ? ' · ' + esc(s.a) : '') + (x.fall && x.k > 0 ? ' <span style="color:var(--ink2)">(น้ำลด)</span>' : '');
+    return '<div' + (cur ? ' style="font-weight:700;background:rgba(31,138,143,.10);border-radius:8px"' : '') + '><span style="white-space:nowrap;min-width:92px;font-variant-numeric:tabular-nums">' + tm + '</span><span style="text-align:right">' + lab + '</span></div>';
+  }).join('');
+  return '<div class="sec"><div class="label">ⓘ ' + dl + ' · ระดับน้ำตามเวลา (จุดกล้อง)</div><div class="list" style="margin-top:6px">' + rows + '</div><div class="label" style="margin-top:6px;font-size:12px">เวลาโดยประมาณ ±20–30 นาที · แม่นขึ้นเมื่อน้ำเริ่มขึ้น</div></div>';
+}
+
 // ---------- เส้นทางของฉัน (เฉพาะลิงก์ ?me=1) ----------
 const ME = new URLSearchParams(location.search).get('me') === '1';
 function mineBox(now) {
