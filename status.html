@@ -134,6 +134,18 @@ function showErr(m) { const e = $('err'); e.textContent = m + (D ? ' (แสด�
 $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
+// เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
+const APP_VER = '2026122402';
+function checkVer() {
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+    v = (v || '').trim();
+    if (!v || v === APP_VER) return;
+    const u = new URL(location.href);
+    if (u.searchParams.get('v') === v) return;   // กันวนซ้ำ
+    u.searchParams.set('v', v); location.replace(u.toString());
+  }).catch(() => {});
+}
+checkVer(); setInterval(checkVer, 60 * 1000);
 setInterval(() => { if (D) render(); }, 30000);
 
 // ---------- ตัวช่วย ----------
