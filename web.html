@@ -272,9 +272,9 @@ function render() {
   chartToday($('c1'), now, false);
 }
 function nextPeak(now) {
-  // ใช้ตัวเลขจากตาราง 7 วัน เพื่อให้ตรงกัน
-  const x = D.days.find(x => x.start && (x.end || x.start) > now) || D.days.find(x => toMs(x.date) + 864e5 > now && (!x.start || x.start > now));
-  if (x) { const t = D.peakT > now && dayKey(D.peakT) === dayKey(x.start || toMs(x.date)) ? D.peakT : (x.start || toMs(x.date)); return { v: x.peak, t }; }
+  // ใช้ตัวเลขจากตาราง 7 วัน เพื่อให้ตรงกัน · ข้ามรอบที่ผ่านจุดสูงสุดไปแล้ว
+  const x = D.days.find(y => toMs(y.date) + 864e5 > now && (y.peakT || toMs(y.date)) > now);
+  if (x) return { v: x.peak, t: x.peakT || x.start || toMs(x.date) };
   return D.peak !== null && D.peakT > now ? { v: D.peak, t: D.peakT } : null;
 }
 function weekRows() {
@@ -370,13 +370,17 @@ function chartToday(c, now, tv) {
 // วันนี้: ถ้าระบบทายจากน้ำจริงแล้ว ให้ตาราง 7 วันใช้ค่าเดียวกับกล่องสถานะ
 function fixToday(d) {
   if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
+  if (dayKey(d.peakT) !== dayKey(d.now)) return;   // ใช้เฉพาะรอบของวันนี้
   const x = d.days.find(y => dayKey(toMs(y.date)) === dayKey(d.peakT));
   if (!x) return;
+  const cyc = (d.past || []).filter(p => p[0] > d.peakT - 6 * 3600000);
+  const fp = cyc.find(p => p[1] >= d.onset);
+  const pm = cyc.reduce((m, p) => !m || p[1] > m[1] ? p : m, null);
   x.peak = d.peak; x.peakT = d.peakT; x.approx = false;
-  const fp = (d.past || []).find(p => p[1] >= d.onset && p[0] > d.peakT - 6 * 3600000);
+  if (pm && pm[1] >= d.peak) { x.peak = pm[1]; x.peakT = pm[0]; }   // น้ำจริงสูงกว่าค่าคาด = ผ่านจุดสูงสุดแล้ว ใช้ค่าจริง
   if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
-  x.risk = d.peak >= d.onset ? 'red' : (d.peak >= d.onset - d.band ? 'yellow' : 'green');
+  x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 

@@ -308,13 +308,17 @@ function mineBox(now) {
 function fixToday(d) {
   if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
   const k = ms => { const p = parts(ms); return p.y + '-' + String(p.m + 1).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); };
+  if (k(d.peakT) !== k(d.now)) return;   // ใช้เฉพาะรอบของวันนี้
   const x = d.days.find(y => y.date === k(d.peakT));
   if (!x) return;
+  const cyc = (d.past || []).filter(p => p[0] > d.peakT - 6 * 3600000);
+  const fp = cyc.find(p => p[1] >= d.onset);
+  const pm = cyc.reduce((m, p) => !m || p[1] > m[1] ? p : m, null);
   x.peak = d.peak; x.peakT = d.peakT; x.approx = false;
-  const fp = (d.past || []).find(p => p[1] >= d.onset && p[0] > d.peakT - 6 * 3600000);
+  if (pm && pm[1] >= d.peak) { x.peak = pm[1]; x.peakT = pm[0]; }   // น้ำจริงสูงกว่าค่าคาด = ผ่านจุดสูงสุดแล้ว ใช้ค่าจริง
   if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
-  x.risk = d.peak >= d.onset ? 'red' : (d.peak >= d.onset - d.band ? 'yellow' : 'green');
+  x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
 function dayRows() {
   const now = Date.now();
