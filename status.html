@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122406';
+const APP_VER = '2026122407';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -225,7 +225,7 @@ function render() {
     pill = 'ไม่มีข้อมูลสด'; pc = 'p-gray'; k1 = 'สถานีวัดระดับน้ำไม่ส่งข้อมูลเกิน 2 ชม.';
     big = '—'; s1 = 'ดูผลทาย 7 วันด้านล่างแทน';
   } else {
-    pill = 'ผ่านได้'; pc = 'p-grn'; k1 = 'ตอนนี้น้ำไม่ท่วมถนน'; big = 'ผ่านได้';
+    pill = 'ผ่านได้'; pc = 'p-grn'; k1 = ''; big = 'ผ่านได้';
     const nx = d.days.find(x => x.risk !== 'green' && x.start && x.end > now);
     s1 = nx ? 'รอบถัดไปที่อาจท่วม: ' + dayName(nx.start) + ' ราว ' + hm(nx.start) : '7 วันข้างหน้าไม่คาดว่าจะท่วม';
   }
@@ -245,13 +245,21 @@ function render() {
   let tA, tB;
   const sc = css({ 'p-red': '--red', 'p-yel': '--yel', 'p-grn': '--grn' }[pc] || '--gray');
   if (st === 'soon' && d.clrT) tA = tile('ลดพ้นถนนในอีก', d.clrT > now ? dur(d.clrT - now) : 'อีกไม่นาน', 'ราว ' + hm(d.clrT), sc);
-  else if (d.peak !== null && d.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(d.peak) + ' ม.', 'คาดราว ' + hm(d.peakT), sc);
-  else if (d.last && d.last.trend > 0) tA = tile('น้ำสูงสุดรอบนี้', 'ยังขึ้นอยู่', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
-  else if (d.last && d.last.trend === 0) tA = tile('น้ำสูงสุดรอบนี้', 'ทรงตัว', 'ใกล้จุดสูงสุด · วัด ' + hm(d.last.t), sc);
   else {
-    const mx = d.past.reduce((m, p) => (!m || p[1] > m[1]) ? p : m, null);
-    tA = mx ? tile('น้ำสูงสุดรอบนี้', L(mx[1]) + ' ม.', 'วัดได้ ' + hm(mx[0]) + ' · ลดลงแล้ว', sc)
-            : tile('น้ำสูงสุดรอบนี้', '—', 'ลดลงแล้ว', sc);
+    // ใช้ตัวเลขชุดเดียวกับตาราง 7 วัน (ไม่ใช้เส้นคาดระยะสั้น)
+    const isToday = x => { const t0 = toMs(x.date) - 12 * 3600000; return t0 <= now && now < t0 + 864e5; };
+    const td = d.days.find(isToday);
+    const active = st === 'flood' || st === 'wet' || st === 'soon' || st === 'risk';
+    if (active && td && td.peakT > now) tA = tile('น้ำสูงสุดรอบนี้', L(td.peak) + ' ม.', 'คาดราว ' + hm(td.peakT), sc);
+    else if (active) {
+      const mx = d.past.filter(p => p[0] > now - 8 * 3600000).reduce((m, p) => (!m || p[1] > m[1]) ? p : m, null);
+      tA = mx ? tile('น้ำสูงสุดรอบนี้', L(mx[1]) + ' ม.', 'วัดได้ ' + hm(mx[0]) + (d.last && d.last.trend > 0 ? ' · ยังขึ้นอยู่' : ' · ลดลงแล้ว'), sc)
+              : tile('น้ำสูงสุดรอบนี้', '—', '', sc);
+    } else {
+      const nx = d.days.find(x => (x.peakT || 0) > now);
+      tA = nx ? tile('น้ำสูงสุดรอบถัดไป', L(nx.peak) + ' ม.', dayName(nx.peakT) + ' ราว ' + hm(nx.peakT), css(sev(nx.peak).tx))
+              : tile('น้ำสูงสุดรอบถัดไป', '—', '', sc);
+    }
   }
   if (d.last) {
     const gap = Math.round((on - d.last.v) * 100);
@@ -264,7 +272,7 @@ function render() {
 
   $('app').innerHTML =
     `<div class="hero ${pc.replace('p-', 'h-')}"><div class="row"><span class="pill">${PILL_TX[pill] || pill}</span><div class="label">${dayName(now)}</div></div>
-     <div class="k1">${k1}</div><div class="big">${big}</div><div class="s1">${esc(s1)}</div>${sv}</div>
+     ${k1 ? '<div class="k1">' + k1 + '</div>' : ''}<div class="big">${big}</div><div class="s1">${esc(s1)}</div>${sv}</div>
      <div class="grid2">${tA}${tB}</div>${mineBox(now)}
      <div class="sec"><div class="label">ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</div><svg id="c1" viewBox="0 0 380 225" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2"/></svg>วัดจริง</span>
