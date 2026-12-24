@@ -212,8 +212,13 @@ function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/
 // ---------- สถานะหลัก: นับถอยหลัง ----------
 function head(now) {
   const d = D, st = d.state;
-  let tone = 'grn', tag, k, T = null, big, s;
-  if (st === 'flood') { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
+  let tone = 'grn', tag, k, T = null, big, s, ex = '';
+  if (st === 'flood') {
+    const P = passT(now);
+    if (P && P <= now) { tone = 'yel'; tag = 'ผ่านได้ · เหลือน้ำขังริมถนน'; k = 'ถนนแห้งในอีก'; T = d.clrT; }
+    else if (P && d.clrT && P < d.clrT) { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำลดจนรถผ่านได้ในอีก'; T = P; ex = 'ถนนแห้งราว ' + hm(d.clrT) + ' น.'; }
+    else { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
+  }
   else if (st === 'soon') { const red = d.risk === 'red'; tone = red ? 'red' : 'yel'; tag = red ? 'น้ำกำลังจะขึ้นถนน' : 'เสี่ยงน้ำขึ้นถนน';
     k = red ? 'น้ำจะขึ้นถึงผิวถนนในอีก' : 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.onT; }
   else if (st === 'risk') { tone = 'yel'; tag = 'เสี่ยงน้ำขึ้นถนน'; k = 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.riskT || d.onT; }
@@ -230,6 +235,7 @@ function head(now) {
     big = T > now ? dur(T - now) : 'อีกไม่นาน';
     s = 'ราว ' + hm(T) + ' น. ' + when(T, now);
   } else if (!big) { big = '—'; s = 'ยังคำนวณเวลาไม่ได้'; }
+  if (ex) s += ' · ' + ex;
   return { tone, tag, k, T, big, s };
 }
 
@@ -381,6 +387,17 @@ function fixToday(d) {
   if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
   x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
+}
+// ขาลง: น้ำต่ำกว่า 3.20 ม. = ถนนเหลือแค่น้ำขังริมขอบ รถผ่านได้ (ก่อนแห้งสนิทที่ 3.09)
+const PASS_LV = 3.20;
+function passT(now) {
+  const d = D; if (!d || !d.last) return null;
+  const th = PASS_LV - d.add;
+  if (d.last.v < th && d.last.trend <= 0) return now;
+  const a = d.ahead || []; if (!a.length) return null;
+  let pk = 0; a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
+  for (let i = pk; i < a.length; i++) if (a[i][1] < th && a[i][0] >= now) return a[i][0];
+  return null;
 }
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 

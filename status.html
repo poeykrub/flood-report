@@ -160,7 +160,18 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function el(p, n, a, t) { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; }
 
 // ---------- แสดงผล ----------
-const PILL_TX = { 'ท่วมอยู่': 'ตอนนี้น้ำท่วมถนน', 'จะท่วม': 'น้ำกำลังจะขึ้นถนน', 'เสี่ยง': 'เสี่ยงน้ำขึ้นถนน', 'น้ำกำลังลด': 'น้ำกำลังลด', 'ไม่มีข้อมูลสด': 'ไม่มีข้อมูลระดับน้ำสด', 'ผ่านได้': 'ตอนนี้น้ำไม่ท่วมถนน' };
+// ขาลง: น้ำต่ำกว่า 3.20 ม. = ถนนเหลือแค่น้ำขังริมขอบ รถผ่านได้ (ก่อนแห้งสนิทที่ 3.09)
+const PASS_LV = 3.20;
+function passT(now) {
+  const d = D; if (!d || !d.last) return null;
+  const th = PASS_LV - d.add;
+  if (d.last.v < th && d.last.trend <= 0) return now;
+  const a = d.ahead || []; if (!a.length) return null;
+  let pk = 0; a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
+  for (let i = pk; i < a.length; i++) if (a[i][1] < th && a[i][0] >= now) return a[i][0];
+  return null;
+}
+const PILL_TX = { 'ท่วมอยู่': 'ตอนนี้น้ำท่วมถนน', 'จะท่วม': 'น้ำกำลังจะขึ้นถนน', 'เสี่ยง': 'เสี่ยงน้ำขึ้นถนน', 'น้ำกำลังลด': 'น้ำกำลังลด', 'ไม่มีข้อมูลสด': 'ไม่มีข้อมูลระดับน้ำสด', 'ผ่านได้': 'ตอนนี้น้ำไม่ท่วมถนน', 'ผ่านได้แล้ว': 'ผ่านได้ · เหลือน้ำขังริมถนน' };
 function render() {
   const now = Date.now();
   const d = D, on = d.onset, cl = d.clear;
@@ -173,6 +184,9 @@ function render() {
     pill = 'ท่วมอยู่'; pc = 'p-red'; k1 = 'น้ำจะลดพ้นถนนในอีก';
     big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? tol.replace('{t}', hm(d.clrT)) : 'ยังคำนวณเวลาลดไม่ได้';
     if (d.clrT && d.clrT < now) { big = 'อีกไม่นาน'; s1 = 'คาดไว้ราว ' + hm(d.clrT); }
+    const P = passT(now);
+    if (P && P <= now) { pill = 'ผ่านได้แล้ว'; pc = 'p-yel'; k1 = 'ถนนแห้งในอีก'; if (d.clrT && d.clrT > now) { big = dur(d.clrT - now); s1 = 'ราว ' + hm(d.clrT); } }
+    else if (P && d.clrT && P < d.clrT) { k1 = 'น้ำลดจนรถผ่านได้ในอีก'; big = dur(P - now); s1 = 'ราว ' + hm(P) + ' · ถนนแห้งราว ' + hm(d.clrT); }
   } else if (st === 'soon') {
     const red = d.risk === 'red';
     pill = red ? 'จะท่วม' : 'เสี่ยง'; pc = red ? 'p-red' : 'p-yel';
