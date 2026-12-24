@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122402';
+const APP_VER = '2026122403';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -400,8 +400,8 @@ function fixToday(d) {
   if (d.clrT) x.end = d.clrT;
   x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
 }
-// ขาลง: น้ำต่ำกว่า 3.20 ม. = ถนนเหลือแค่น้ำขังริมขอบ รถผ่านได้ (ก่อนแห้งสนิทที่ 3.09)
-const PASS_LV = 3.20;
+// ขาลง: น้ำต่ำกว่า 3.15 ม. = ถนนเหลือแค่น้ำขังริมขอบ รถผ่านได้ (ก่อนแห้งสนิทที่ 3.09)
+const PASS_LV = 3.15;
 function passT(now) {
   const d = D; if (!d || !d.last) return null;
   const th = PASS_LV - d.add;
