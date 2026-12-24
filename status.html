@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122404';
+const APP_VER = '2026122405';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -257,7 +257,8 @@ function render() {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
     const tw = d.last.trend > 0 ? 'กำลังขึ้น ↑' : d.last.trend < 0 ? 'กำลังลด ↓' : 'ทรงตัว';
-    tB = tile(gap > 0 ? 'ต่ำกว่าผิวถนน' : gap === 0 ? 'น้ำถึงผิวถนนแล้ว' : 'น้ำท่วมถนนสูงราว', gap > 0 ? gap + ' ซม.' : gap === 0 ? 'เพิ่งถึงผิวถนน' : (-gap) + ' ซม.',
+    if (gap > 0 && (st === 'flood' || st === 'wet')) tB = tile('ถนนยังมีน้ำค้าง', d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด', (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
+    else tB = tile(gap > 0 ? 'ต่ำกว่าผิวถนน' : gap === 0 ? 'น้ำถึงผิวถนนแล้ว' : 'น้ำท่วมถนนสูงราว', gap > 0 ? gap + ' ซม.' : gap === 0 ? 'เพิ่งถึงผิวถนน' : (-gap) + ' ซม.',
       (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
   } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
 

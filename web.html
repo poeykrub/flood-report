@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122404';
+const APP_VER = '2026122405';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -268,8 +268,9 @@ function render() {
   const gap = last ? Math.round((d.onset - last.v) * 100) : null;
   const trend = last ? (last.trend > 0 ? '<span class="up">↑ กำลังขึ้น</span>' : last.trend < 0 ? '<span class="dn">↓ กำลังลด</span>' : 'ทรงตัว') : '';
   const lvl = last ? L(last.v) + ' ม.' : '—';
-  const gapK = gap === null ? 'ต่ำกว่าผิวถนน' : gap > 0 ? 'ต่ำกว่าผิวถนน' : 'น้ำท่วมถนนสูงราว';
-  const gapV = gap === null ? '—' : Math.abs(gap) + ' ซม.';
+  let gapK = gap === null ? 'ต่ำกว่าผิวถนน' : gap > 0 ? 'ต่ำกว่าผิวถนน' : 'น้ำท่วมถนนสูงราว';
+  let gapV = gap === null ? '—' : Math.abs(gap) + ' ซม.';
+  if (gap !== null && gap > 0 && (d.state === 'flood' || d.state === 'wet')) { gapK = 'ถนนยังมีน้ำค้าง'; gapV = d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด'; }
   const pk = nextPeak(now);
   const cd = `<div class="c cd t-${h.tone}"><span class="tag">${esc(h.tag)}</span><div class="k">${esc(h.k)}</div><div class="big">${esc(MODE === 'tv' && h.T && h.T > now ? durShort(h.T - now) : h.big)}</div><div class="s">${esc(h.s)}</div>${(() => { const a = advise(); return a ? `<div class="adv sv-${a.x.c}">${esc(a.k)}<b>${a.x.ico} ${esc(a.x.t)}</b></div>` : ''; })()}</div>`;
   const brand = `<div class="head"><div class="brand"><img src="logo.png" alt="ป้อมพระจุลจอมเกล้า"><div><h1>สถานการณ์น้ำ ถนนสุขสวัสดิ์</h1><div class="sub">ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด (โรงเรียนป้อมพระจุลจอมเกล้า) ต.แหลมฟ้าผ่า</div></div></div><div class="upd">${upd}${MODE === 'tv' ? '' : ' <button id="rl">โหลดใหม่</button>'}</div></div>`;
