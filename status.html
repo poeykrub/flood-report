@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122407';
+const APP_VER = '2026122408';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -228,6 +228,13 @@ function render() {
     pill = 'ผ่านได้'; pc = 'p-grn'; k1 = ''; big = 'ผ่านได้';
     const nx = d.days.find(x => x.risk !== 'green' && x.start && x.end > now);
     s1 = nx ? 'รอบถัดไปที่อาจท่วม: ' + dayName(nx.start) + ' ราว ' + hm(nx.start) : '7 วันข้างหน้าไม่คาดว่าจะท่วม';
+  }
+
+  // สีตามเวลาที่เหลือก่อนน้ำขึ้นถนน: เกิน 3 ชม. = เขียว, 1–3 ชม. = ส้ม, ไม่ถึง 1 ชม. = แดง
+  if (st === 'soon' || st === 'risk') {
+    const T0 = st === 'soon' ? d.onT : (d.riskT || d.onT), lead = T0 ? T0 - now : 0;
+    if (lead > 3 * 3600000) { pill = 'ตอนนี้ผ่านได้'; pc = 'p-grn'; }
+    else if (lead > 3600000) { pill = 'อีกไม่นานน้ำจะขึ้นถนน'; pc = 'p-yel'; }
   }
 
   // ระดับความรุนแรง: ท่วมอยู่ = ตามน้ำตอนนี้ (และสูงสุดที่คาด) · จะท่วม/เสี่ยง = ตามสูงสุดที่คาด
