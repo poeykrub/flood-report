@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122403';
+const APP_VER = '2026122404';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -183,6 +183,14 @@ function passT(now) {
   for (let i = pk; i < a.length; i++) if (a[i][1] < th && a[i][0] >= now) return a[i][0];
   return null;
 }
+// ขาลง: น้ำต่ำกว่าเกณฑ์ท่วมแต่ถนนยังมีน้ำค้าง จนกว่าจะต่ำกว่าเกณฑ์ลด
+const FALL_SEV = { max: 0, ico: '🟡', t: 'เหลือน้ำขังริมถนน', a: 'ผ่านได้', tx: '--yeltx' };
+function curSev(v, st) {
+  const a = sev(v); if (a !== SEV[0]) return a;
+  const lv = v + D.add;
+  if ((st === 'flood' || st === 'wet') && lv >= D.clear + D.add) return lv >= PASS_LV ? SEV[1] : FALL_SEV;
+  return a;
+}
 const PILL_TX = { 'ท่วมอยู่': 'ตอนนี้น้ำท่วมถนน', 'จะท่วม': 'น้ำกำลังจะขึ้นถนน', 'เสี่ยง': 'เสี่ยงน้ำขึ้นถนน', 'น้ำกำลังลด': 'น้ำกำลังลด', 'ไม่มีข้อมูลสด': 'ไม่มีข้อมูลระดับน้ำสด', 'ผ่านได้': 'ตอนนี้น้ำไม่ท่วมถนน', 'ผ่านได้แล้ว': 'ผ่านได้ · เหลือน้ำขังริมถนน' };
 function render() {
   const now = Date.now();
@@ -226,7 +234,7 @@ function render() {
   let sv = '';
   const pk = d.ahead.length ? Math.max(...d.ahead.map(p => p[1])) : d.peak;
   if (d.last) {
-    const a = sev(d.last.v), b = pk !== null && pk > d.last.v && (st === 'flood' || st === 'soon' || st === 'risk') ? sev(pk) : null;
+    const a = curSev(d.last.v, st), b = pk !== null && pk > d.last.v && (st === 'flood' || st === 'soon' || st === 'risk') ? sev(pk) : null;
     const main = a !== SEV[0] ? a : b;
     if (main) sv = '<div class="sevl"><span>ระดับน้ำตอนนี้ ' + L(d.last.v) + ' ม. (วัดจริง ' + hm(d.last.t) + ' น.)</span>' +
       '<b style="color:var(' + main.tx + ')">' + (main === a ? '' : 'คาดสูงสุด: ') + sevTxt(main) + '</b>' +

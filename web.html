@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122403';
+const APP_VER = '2026122404';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -204,10 +204,18 @@ const SEV = [
   { max: 3.55, ico: '🔴', t: 'มอเตอร์ไซค์และรถเก๋งเตี้ยไม่ควรผ่าน', c: 'r' },
   { max: 99, ico: '⛔', t: 'รถเล็กห้ามผ่าน', c: 'x' }];
 const sev = v => SEV.find(x => v + D.add < x.max) || SEV[SEV.length - 1];
+// ขาลง: น้ำต่ำกว่าเกณฑ์ท่วมแต่ถนนยังมีน้ำค้าง จนกว่าจะต่ำกว่าเกณฑ์ลด
+const FALL_SEV = { ico: '🟡', t: 'เหลือน้ำขังริมถนน · ผ่านได้', c: 'y' };
+function curSev(v, st) {
+  const a = sev(v); if (a !== SEV[0]) return a;
+  const lv = v + D.add;
+  if ((st === 'flood' || st === 'wet') && lv >= D.clear + D.add) return lv >= PASS_LV ? SEV[1] : FALL_SEV;
+  return a;
+}
 // แสดงเฉพาะตอนน้ำขึ้นถึงถนนแล้วจริง
 function advise() {
   if (!D.last) return null;
-  const x = sev(D.last.v); if (x.c === 'g') return null;
+  const x = curSev(D.last.v, D.state); if (x.c === 'g') return null;
   return { x, k: 'ระดับน้ำตอนนี้ ' + L(D.last.v) + ' ม. (วัดจริง ' + hm(D.last.t) + ' น.)' };
 }
 const whenS = (ms, now) => { const k = dayKey(ms); return k === dayKey(now) ? 'วันนี้' : k === dayKey(now + 86400000) ? 'พรุ่งนี้' : dayName(ms); };
