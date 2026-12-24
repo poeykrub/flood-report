@@ -109,7 +109,7 @@ let D = null, loadedAt = 0;
 // ---------- โหลดข้อมูล (JSONP ฝังในเส้นทางลิงก์ เหมือนหน้ารายงาน) ----------
 function load() {
   // 1) fetch ปกติ  2) สำรอง: JSONP แบบ ?callback  3) สำรอง: JSONP ฝังในเส้นทางลิงก์
-  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; fixToday(D); loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; fixToday(D); trimDays(D); loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
   fetch(SCRIPT_URL + '?action=status&t=' + Date.now()).then(r => r.json()).then(ok)
     .catch(() => jsonp(SCRIPT_URL + '?action=status&callback={cb}&t=' + Date.now()).then(ok))
     .catch(() => {
@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122405';
+const APP_VER = '2026122406';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -340,6 +340,18 @@ function mineBox(now) {
   return `<div class="sec"><div class="label">เส้นทางของฉัน · ข้อมูลน้อย (เดาจากรายงาน 1 ครั้ง)</div>${rows}</div>`;
 }
 // วันนี้: ถ้าระบบทายจากน้ำจริงแล้ว ให้กราฟ/รายการ 7 วันใช้ค่าเดียวกับกล่องบนสุด
+// ตาราง 7 วัน: ตัดวันที่ผ่านไปแล้ว และวันนี้เมื่อถนนแห้งแล้ว แล้วเก็บไว้ 7 วัน
+function trimDays(d) {
+  if (!d || !d.days) return;
+  const now = Date.now();
+  d.days = d.days.filter(x => {
+    const t0 = toMs(x.date) - 12 * 3600000;          // เที่ยงคืนของวันนั้น
+    if (t0 + 864e5 <= now) return false;              // วันที่ผ่านไปแล้ว
+    if (t0 > now) return true;                        // วันข้างหน้า
+    const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
+    return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
+  }).slice(0, 7);
+}
 function fixToday(d) {
   if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
   const k = ms => { const p = parts(ms); return p.y + '-' + String(p.m + 1).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); };
