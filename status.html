@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122411';
+const APP_VER = '2026122501';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -201,12 +201,13 @@ function render() {
   let pill, pc, k1, big, s1;
   const st = d.state, tol = d.nowcast ? 'ราว {t} (±15 นาที)' : 'ราว {t} · จะแม่นขึ้นเมื่อน้ำเริ่มขึ้น';
   if (st === 'flood') {
-    pill = 'ท่วมอยู่'; pc = 'p-red'; k1 = 'น้ำจะลดพ้นถนนในอีก';
-    big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? tol.replace('{t}', hm(d.clrT)) : 'ยังคำนวณเวลาลดไม่ได้';
-    if (d.clrT && d.clrT < now) { big = 'อีกไม่นาน'; s1 = 'คาดไว้ราว ' + hm(d.clrT); }
-    const P = passT(now);
-    if (P && P <= now) { pill = 'ผ่านได้แล้ว'; pc = 'p-yel'; k1 = 'ถนนแห้งในอีก'; if (d.clrT && d.clrT > now) { big = dur(d.clrT - now); s1 = 'ราว ' + hm(d.clrT); } }
-    else if (P && d.clrT && P < d.clrT) { k1 = 'น้ำลดจนรถผ่านได้ในอีก'; big = dur(P - now); s1 = 'ราว ' + hm(P) + ' · ถนนแห้งราว ' + hm(d.clrT); }
+    pill = 'ท่วมอยู่'; pc = 'p-red';
+    const I = passInfo(now);
+    if (I.done) { pill = 'ผ่านได้แล้ว'; pc = 'p-yel'; k1 = 'ถนนแห้งในอีก';
+      if (d.clrT && d.clrT > now) { big = dur(d.clrT - now); s1 = 'ราว ' + hm(d.clrT); } else { big = 'ใกล้แห้งแล้ว'; s1 = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t); } }
+    else if (I.T && I.T > now) { k1 = 'น้ำลดจนรถผ่านได้ในอีก'; big = dur(I.T - now); s1 = 'ราว ' + hm(I.T) + (d.clrT && d.clrT > I.T ? ' · ถนนแห้งราว ' + hm(d.clrT) : ''); }
+    else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k1 = 'น้ำจะลดพ้นถนนในอีก'; big = dur(d.clrT - now); s1 = tol.replace('{t}', hm(d.clrT)); }
+    else { k1 = 'รถผ่านได้เมื่อน้ำต่ำกว่า 3.15 ม.'; big = 'น้ำลดช้ากว่าคาด'; s1 = 'อีก ' + (I.cm || 1) + ' ซม. จะผ่านได้' + (I.T ? ' · เดิมคาดไว้ ' + hm(I.T) : ''); }
   } else if (st === 'soon') {
     const red = d.risk === 'red';
     pill = red ? 'จะท่วม' : 'เสี่ยง'; pc = red ? 'p-red' : 'p-yel';
@@ -503,6 +504,16 @@ function chartDays(now) {
       el(c, 'text', { x: cx, y: y1 + 46, 'text-anchor': 'middle', 'font-size': 11, fill: T }, '–' + hm(x.end));
     }
   });
+}
+// ขาลง: ข้อมูลสำหรับการ์ดใหญ่ — ผ่านได้แล้วหรือยัง, เวลาคาดว่าจะต่ำกว่า 3.15, เหลืออีกกี่ ซม.
+function passInfo(now) {
+  const d = D; if (!d || !d.last) return {};
+  const th = PASS_LV - d.add;
+  if (d.last.v < th) return { done: true };
+  const a = d.ahead || []; let pk = 0, T = null;
+  a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
+  for (let i = pk; i < a.length; i++) if (a[i][1] < th) { T = a[i][0]; break; }
+  return { done: false, T: T, cm: Math.max(1, Math.round((d.last.v - th) * 100)) };
 }
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 

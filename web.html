@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122411';
+const APP_VER = '2026122501';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -234,10 +234,13 @@ function head(now) {
   const d = D, st = d.state;
   let tone = 'grn', tag, k, T = null, big, s, ex = '';
   if (st === 'flood') {
-    const P = passT(now);
-    if (P && P <= now) { tone = 'yel'; tag = 'ผ่านได้ · เหลือน้ำขังริมถนน'; k = 'ถนนแห้งในอีก'; T = d.clrT; }
-    else if (P && d.clrT && P < d.clrT) { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำลดจนรถผ่านได้ในอีก'; T = P; ex = 'ถนนแห้งราว ' + hm(d.clrT) + ' น.'; }
-    else { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน'; k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
+    const I = passInfo(now);
+    tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน';
+    if (I.done) { tone = 'yel'; tag = 'ผ่านได้ · เหลือน้ำขังริมถนน'; k = 'ถนนแห้งในอีก';
+      if (d.clrT && d.clrT > now) T = d.clrT; else { big = 'ใกล้แห้งแล้ว'; s = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t) + ' น.'; } }
+    else if (I.T && I.T > now) { k = 'น้ำลดจนรถผ่านได้ในอีก'; T = I.T; if (d.clrT && d.clrT > I.T) ex = 'ถนนแห้งราว ' + hm(d.clrT) + ' น.'; }
+    else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
+    else { k = 'รถผ่านได้เมื่อน้ำต่ำกว่า 3.15 ม.'; big = 'น้ำลดช้ากว่าคาด'; s = 'อีก ' + (I.cm || 1) + ' ซม. จะผ่านได้' + (I.T ? ' · เดิมคาดไว้ ' + hm(I.T) + ' น.' : ''); }
   }
   else if (st === 'soon') { const red = d.risk === 'red'; tone = red ? 'red' : 'yel'; tag = red ? 'น้ำกำลังจะขึ้นถนน' : 'เสี่ยงน้ำขึ้นถนน';
     k = red ? 'น้ำจะขึ้นถึงผิวถนนในอีก' : 'น้ำอาจขึ้นถึงผิวถนนในอีก'; T = d.onT; }
@@ -464,6 +467,16 @@ function passT(now) {
   let pk = 0; a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
   for (let i = pk; i < a.length; i++) if (a[i][1] < th && a[i][0] >= now) return a[i][0];
   return null;
+}
+// ขาลง: ข้อมูลสำหรับการ์ดใหญ่ — ผ่านได้แล้วหรือยัง, เวลาคาดว่าจะต่ำกว่า 3.15, เหลืออีกกี่ ซม.
+function passInfo(now) {
+  const d = D; if (!d || !d.last) return {};
+  const th = PASS_LV - d.add;
+  if (d.last.v < th) return { done: true };
+  const a = d.ahead || []; let pk = 0, T = null;
+  a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
+  for (let i = pk; i < a.length; i++) if (a[i][1] < th) { T = a[i][0]; break; }
+  return { done: false, T: T, cm: Math.max(1, Math.round((d.last.v - th) * 100)) };
 }
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 
