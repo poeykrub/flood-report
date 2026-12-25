@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122502';
+const APP_VER = '2026122503';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -236,7 +236,7 @@ function head(now) {
   if (st === 'flood') {
     const I = passInfo(now, d.onset);   // ใช้เกณฑ์เดียว: ต่ำกว่า 3.24 = ผ่านได้ ขับช้าๆ
     if (I.done) { tone = 'yel'; tag = 'ผ่านได้ ขับช้าๆ · น้ำกำลังลด'; k = 'ถนนแห้งในอีก';
-      if (d.clrT && d.clrT > now) T = d.clrT; else { big = 'ใกล้แห้งแล้ว'; s = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t) + ' น.'; } }
+      if (d.clrT && d.clrT > now) T = d.clrT; else { k = 'น้ำกำลังลด'; big = 'ใกล้แห้งแล้ว'; s = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t) + ' น.'; } }
     else { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน';
       if (I.T && I.T > now) { k = 'น้ำลดจนรถผ่านได้ในอีก'; T = I.T; if (d.clrT && d.clrT > I.T) ex = 'ถนนแห้งราว ' + hm(d.clrT) + ' น.'; }
       else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
