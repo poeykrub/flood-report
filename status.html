@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122408';
+const APP_VER = '2026122409';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -289,7 +289,7 @@ function render() {
      <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--grn')}"/></svg>ผ่านได้</span>
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--yel')}"/></svg>เสี่ยง</span>
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--red')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div>${dayRows()}</div>
-     <div class="sec plain vt"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">${verifyTiles()}</div></div>
+     ${ME ? '<div class="sec plain vt"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">' + verifyTiles() + '</div></div>' : ''}
      <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
   chartToday(now); chartDays(now);
 }
