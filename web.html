@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122409';
+const APP_VER = '2026122410';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -284,14 +284,14 @@ function render() {
     $('app').innerHTML = `${brand}${cd}
       <div class="c chart"><svg id="c1" width="100%" height="100%" preserveAspectRatio="none"></svg></div>
       <div class="kpis"><div class="c">ระดับน้ำตอนนี้<b>${lvl} ${last && last.trend > 0 ? '↑' : last && last.trend < 0 ? '↓' : ''}</b></div>
-      <div class="c">${gapK}<b>${gapV}</b></div><div class="c">สูงสุดรอบถัดไป<b>${pk ? L(pk.v) + ' ม.' : '—'}</b></div>
+      <div class="c">${gapK}<b>${gapV}</b></div>${(() => { const { main, isCur } = peakMain(now); return '<div class="c">' + (isCur ? 'สูงสุดรอบนี้' : 'สูงสุดรอบถัดไป') + '<b>' + (main ? L(main.v) + ' ม.' : '—') + '</b></div>'; })()}
       <div class="c">สูงสุด 7 วัน<b style="color:var(--redtx)">${d.days.length ? L(Math.max(...d.days.map(x => x.peak))) + ' ม.' : '—'}</b></div></div>`;
     chartToday($('c1'), now, true);
     return;
   }
   $('app').innerHTML = brand + `<div class="grid"><div class="col">${cd}
-     <div class="mini"><div class="c"><h4>ระดับน้ำตอนนี้</h4><div class="v">${lvl}</div><div class="x">${trend}${last ? ' · วัดจริง ' + hm(last.t) : ''}</div></div>
-     <div class="c"><h4>${gapK}</h4><div class="v">${gapV}</div><div class="x">${pk ? 'สูงสุดรอบถัดไป ' + L(pk.v) + ' ม. ราว ' + hm(pk.t) + ' น. ' + whenS(pk.t, Date.now()) : 'น้ำท่วมถนนเมื่อสูงถึง ' + L(d.onset) + ' ม.'}</div></div></div>
+     <div class="mini"><div class="c"><h4>ระดับน้ำตอนนี้</h4><div class="v">${lvl}</div><div class="x">${trend}${last ? ' · วัดจริง ' + hm(last.t) : ''}<br>${gap === null ? '' : gapK + ' ' + gapV}</div></div>
+     ${peakCard(now)}</div>
      ${innerWidth >= 900 ? src : ''}</div>
      <div class="col"><div class="c"><h4>ระดับน้ำ (ม.) · ย้อนหลัง 6 ชม. – ล่วงหน้า 12 ชม.</h4><svg id="c1" width="100%" role="img" aria-label="กราฟระดับน้ำ วัดจริงและคาดการณ์"></svg>
      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--blue')}" stroke-width="2.5"/></svg>วัดจริง</span>
@@ -411,6 +411,34 @@ function trimDays(d) {
     const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
     return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
   }).slice(0, 7);
+}
+// สูงสุดรอบนี้ / รอบถัดไป (ใช้ตัวเลขชุดเดียวกับตาราง 7 วัน)
+function peakInfo(now) {
+  const d = D, act = ['flood', 'wet', 'soon', 'risk'].includes(d.state);
+  const today = d.days.find(x => { const a = toMs(x.date) - 12 * 3600000; return a <= now && now < a + 864e5; });
+  const pm = (d.past || []).filter(p => p[0] > now - 8 * 3600000).reduce((m, p) => !m || p[1] > m[1] ? p : m, null);
+  let cur = null;
+  if (act) {
+    if (today && today.peakT > now) cur = { v: today.peak, t: today.peakT, done: false };
+    else if (pm) cur = { v: pm[1], t: pm[0], done: true };
+  } else if (pm && pm[1] >= d.onset) cur = { v: pm[1], t: pm[0], done: true };
+  const nx = d.days.find(x => (x.peakT || 0) > now && (!cur || x.peakT > cur.t + 6 * 3600000));
+  return { act, cur, next: nx ? { v: nx.peak, t: nx.peakT } : null };
+}
+const SEVTX = { g: '--grntx', y: '--yeltx', o: '--yeltx', r: '--redtx', x: '--redtx' };
+function peakMain(now) {
+  const P = peakInfo(now);
+  const main = P.act && P.cur ? P.cur : (P.next || P.cur);
+  return { P, main, isCur: !!main && main === P.cur };
+}
+function peakCard(now) {
+  const { P, main, isCur } = peakMain(now);
+  if (!main) return '<div class="c"><h4>น้ำสูงสุด</h4><div class="v">—</div><div class="x">น้ำท่วมถนนเมื่อสูงถึง ' + L(D.onset) + ' ม.</div></div>';
+  const col = 'var(' + SEVTX[sev(main.v).c] + ')';
+  const sub = isCur ? (main.done ? 'วัดได้ ' + hm(main.t) + ' น. · ลดลงแล้ว' : 'คาดราว ' + hm(main.t) + ' น.') : whenS(main.t, now) + ' ราว ' + hm(main.t) + ' น.';
+  const other = isCur && P.next ? 'รอบถัดไป ' + L(P.next.v) + ' ม. · ' + whenS(P.next.t, now) + ' ' + hm(P.next.t)
+              : !isCur && P.cur ? 'รอบล่าสุด ' + L(P.cur.v) + ' ม. · วัดได้ ' + hm(P.cur.t) : '';
+  return '<div class="c"><h4>' + (isCur ? 'น้ำสูงสุดรอบนี้' : 'น้ำสูงสุดรอบถัดไป') + '</h4><div class="v" style="color:' + col + '">' + L(main.v) + ' ม.</div><div class="x">' + esc(sub) + (other ? '<br>' + esc(other) : '') + '</div></div>';
 }
 function fixToday(d) {
   if (!d || !d.nowcast || d.peak == null || !d.peakT || !d.days) return;
