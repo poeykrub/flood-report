@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122410';
+const APP_VER = '2026122411';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -435,7 +435,7 @@ function peakCard(now) {
   const { P, main, isCur } = peakMain(now);
   if (!main) return '<div class="c"><h4>น้ำสูงสุด</h4><div class="v">—</div><div class="x">น้ำท่วมถนนเมื่อสูงถึง ' + L(D.onset) + ' ม.</div></div>';
   const col = 'var(' + SEVTX[sev(main.v).c] + ')';
-  const sub = isCur ? (main.done ? 'วัดได้ ' + hm(main.t) + ' น. · ลดลงแล้ว' : 'คาดราว ' + hm(main.t) + ' น.') : whenS(main.t, now) + ' ราว ' + hm(main.t) + ' น.';
+  const sub = isCur ? (main.done ? 'วัดได้ ' + hm(main.t) + ' น. · ' + (D.last && D.last.trend > 0 ? 'ยังขึ้นช้าๆ ใกล้ยอด' : D.last && D.last.trend === 0 ? 'ทรงตัวที่ยอด' : 'ลดลงแล้ว') : 'คาดราว ' + hm(main.t) + ' น.') : whenS(main.t, now) + ' ราว ' + hm(main.t) + ' น.';
   const other = isCur && P.next ? 'รอบถัดไป ' + L(P.next.v) + ' ม. · ' + whenS(P.next.t, now) + ' ' + hm(P.next.t)
               : !isCur && P.cur ? 'รอบล่าสุด ' + L(P.cur.v) + ' ม. · วัดได้ ' + hm(P.cur.t) : '';
   return '<div class="c"><h4>' + (isCur ? 'น้ำสูงสุดรอบนี้' : 'น้ำสูงสุดรอบถัดไป') + '</h4><div class="v" style="color:' + col + '">' + L(main.v) + ' ม.</div><div class="x">' + esc(sub) + (other ? '<br>' + esc(other) : '') + '</div></div>';
