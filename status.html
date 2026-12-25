@@ -135,7 +135,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122503';
+const APP_VER = '2026122504';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -518,6 +518,32 @@ function passInfo(now, th) {
 function toMs(ymd) { const [y, m, dd] = ymd.split('-').map(Number); return Date.UTC(y, m - 1, dd, 12) - 7 * 3600000; }
 
 load();
+
+// ---------- นับผู้เข้าชม: เครื่องละ 1 ครั้งต่อหน้าต่อวัน (รหัสสุ่ม ไม่มีข้อมูลส่วนตัว) ----------
+// ยกเว้นเครื่องตัวเอง: เปิดลิงก์ ?notrack=1 ครั้งเดียว หรือแตะบรรทัด "อัปเดต" 5 ครั้งติดกัน
+(function () {
+  const NT = 'ff_notrack', PG = 'status';
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+               set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } },
+               del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+  const q = new URLSearchParams(location.search);
+  if (q.get('notrack') === '1') ls.set(NT, '1');
+  if (q.get('notrack') === '0') ls.del(NT);
+  let taps = 0, tt = 0;
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest || !ev.target.closest('#upd') || ev.target.closest('button')) return;
+    taps = Date.now() - tt < 1500 ? taps + 1 : 1; tt = Date.now();
+    if (taps >= 5) { taps = 0; if (ls.get(NT)) ls.del(NT); else ls.set(NT, '1');
+      const el = document.querySelector('#upd'); if (el) el.insertAdjacentHTML('beforeend', ls.get(NT) ? ' · ✓ เครื่องนี้ไม่นับผู้ชม' : ' · นับเครื่องนี้แล้ว'); }
+  });
+  if (ls.get(NT) || q.get('me') === '1') return;
+  let id = ls.get('ff_id');
+  if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6); ls.set('ff_id', id); }
+  const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), k = 'ff_hit_' + PG;
+  if (ls.get(k) === day) return;
+  ls.set(k, day);
+  new Image().src = SCRIPT_URL + '?action=hit&id=' + id + '&p=' + PG + '&t=' + Date.now();
+})();
 </script>
 </body>
 </html>
