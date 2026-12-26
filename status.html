@@ -111,6 +111,7 @@ let D = null, loadedAt = 0;
 function load() {
   // 1) fetch ปกติ  2) สำรอง: JSONP แบบ ?callback  3) สำรอง: JSONP ฝังในเส้นทางลิงก์
   const ok = o => { if (!o || !o.ok) throw new Error(o && o.error ? o.error : 'ข้อมูลไม่ถูกต้อง'); D = o; fixToday(D); trimDays(D); loadedAt = Date.now(); $('err').style.display = 'none'; render(); };
+  loadHits();
   fetch(SCRIPT_URL + '?action=status&t=' + Date.now()).then(r => r.json()).then(ok)
     .catch(() => jsonp(SCRIPT_URL + '?action=status&callback={cb}&t=' + Date.now()).then(ok))
     .catch(() => {
@@ -136,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122603';
+const APP_VER = '2026122604';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -305,8 +306,38 @@ function render() {
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--yel')}"/></svg>เสี่ยง</span>
      <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="${css('--red')}"/></svg>ท่วม</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="${css('--red')}" stroke-width="1.5" stroke-dasharray="4 3"/></svg>ท่วม ${L(on)}</span><span>เวลาใต้วัน = ช่วงน้ำขึ้นถนน</span></div>${dayRows()}</div>
      ${ME ? '<div class="sec plain vt"><div class="label" style="margin-bottom:6px">ผลทายย้อนหลัง</div><div class="grid2">' + verifyTiles() + '</div></div>' : ''}
+     ${ME ? hitsBox() : ''}
      <div class="sec"><div class="label" style="margin-bottom:6px">รายงานล่าสุดจากถนน</div><div class="list">${reportRows()}</div></div>`;
   chartToday(now); chartDays(now);
+}
+// ---------- คนเปิดดูเว็บป้อม (เฉพาะหน้า me) ----------
+let HITS = null, hitsAt = 0;
+function loadHits() {
+  if (!ME || Date.now() - hitsAt < 5 * 60000) return;
+  hitsAt = Date.now();
+  fetch(SCRIPT_URL + '?action=hits&t=' + Date.now()).then(r => r.json())
+    .catch(() => jsonp(SCRIPT_URL + '?action=hits&callback={cb}&t=' + Date.now()))
+    .then(o => { if (o && o.ok) { HITS = o; if (D) render(); } })
+    .catch(() => { hitsAt = 0; });
+}
+function hitsBox() {
+  const head = '<div class="sec plain"><div class="label" style="margin-bottom:6px">คนเปิดดูเว็บป้อม</div>';
+  if (!HITS) return head + '<div style="font-size:14px;opacity:.6">กำลังโหลด…</div></div>';
+  const f = HITS.fort, s = HITS.status;
+  const cell = (n, l) => '<div style="flex:1;text-align:center"><div style="font-size:28px;font-weight:700;line-height:1.2">' + n + '</div><div style="font-size:13px;opacity:.7">' + l + '</div></div>';
+  const today = (HITS.now || '').slice(0, 10);
+  const when = x => {
+    const d = x.slice(0, 10), tm = x.slice(11, 16);
+    if (d === today) return tm;
+    const dt = new Date(d + 'T00:00:00+07:00');
+    return tm + ' (' + dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ')';
+  };
+  const last = f.recent.slice(0, 3).map(when).join(' · ') || '–';
+  return head
+    + '<div style="display:flex;gap:6px">' + cell(f.today, 'วันนี้') + cell(f.yest, 'เมื่อวาน') + cell(f.week, '7 วัน') + '</div>'
+    + '<div style="font-size:14px;margin-top:8px">เปิดล่าสุด: ' + last + '</div>'
+    + '<div style="font-size:14px;margin-top:4px">หน้าสถานะน้ำ (ลิงก์ที่แชร์): วันนี้ ' + s.today + ' · 7 วัน ' + s.week + '</div>'
+    + '<div style="font-size:12px;opacity:.6;margin-top:6px">นับ 1 ครั้งต่อเครื่องต่อวัน · ไม่รวมเครื่องคุณ · บน iPhone นับเป็นครั้งที่เปิด</div></div>';
 }
 // ---------- ⓘ ระดับน้ำตามเวลา (รอบน้ำท่วมถัดไป) ----------
 function stepsBox(now) {
