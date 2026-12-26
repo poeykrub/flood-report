@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>พรุ่งนี้ · ช่วงเวลาน้ำขึ้น + ลม (ส่วนตัว)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1d2b2f; --sub:#5b6b70; --line:#e4e1d8; --bg:#f5f1e8; --card:#fff; --teal:#0f5c63;
+          --g:#2e8b57; --y:#b8860b; --o:#d2691e; --r:#c0392b; --x:#7b1fa2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Sarabun',sans-serif; background:var(--bg); color:var(--ink); font-size:17px; }
+  header { background:var(--teal); color:#fff; padding:18px 18px 14px; }
+  header h1 { margin:0; font-size:22px; font-weight:700; }
+  header .s { opacity:.85; font-size:14px; margin-top:4px; }
+  main { max-width:720px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border-radius:16px; padding:16px 18px; margin-bottom:14px; border:1px solid var(--line); }
+  .card h2 { margin:0 0 10px; font-size:18px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tabs button { flex:1; font:inherit; font-weight:600; padding:10px; border-radius:12px; border:1px solid var(--line); background:#fff; color:var(--sub); }
+  .tabs button.on { background:var(--teal); color:#fff; border-color:var(--teal); }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { font-size:14px; color:var(--sub); font-weight:600; }
+  td.t { white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; width:1%; }
+  .peak { font-weight:700; }
+  .note { font-size:14px; color:var(--sub); margin-top:8px; line-height:1.5; }
+  .warn { background:#fdf2e0; border:1px solid #f0d199; border-radius:12px; padding:10px 12px; margin-top:10px; font-size:15px; }
+  .big { font-size:28px; font-weight:700; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:14px; font-weight:600; background:#eef3f3; color:var(--teal); }
+  .up { color:var(--r); font-weight:600; } .dn { color:#1f6fb2; font-weight:600; }
+  svg text { font-family:'Sarabun',sans-serif; }
+  .muted { color:var(--sub); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ช่วงเวลาน้ำขึ้น + ลม</h1>
+  <div class="s" id="upd">กำลังโหลด…</div>
+</header>
+<main>
+  <div class="tabs"><button id="bT">วันนี้</button><button id="bM">พรุ่งนี้</button></div>
+  <div class="card" id="cTier"><h2>ช่วงเวลาตามระดับน้ำ</h2><div id="tier">…</div></div>
+  <div class="card" id="cWind"><h2>ลมและความกดอากาศ (พยากรณ์หน้าป้อม)</h2><div id="wind">…</div>
+    <div class="note">ข้อมูลประกอบ · ยังไม่ได้ใช้ปรับผลทาย จนกว่าจะเห็นรูปแบบชัดจากสมุดบันทึกด้านล่าง</div></div>
+  <div class="card"><h2>สมุดบันทึก: ลมช่วงเช้า เทียบกับน้ำจริง</h2><div id="diary">…</div>
+    <div class="note">"ต่างจากตาราง" = น้ำจริงตอนยอดน้ำ ลบ ตาราง ทร. (ซม.) · ลม = เฉลี่ย 05:00–10:00 น. · ทิศ = ทิศที่ลมพัดมา (0° เหนือ · 90° ตะวันออก)</div></div>
+</main>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
+const LV = { on: 3.24, y: 3.30, o: 3.40, r: 3.55, pass: 3.15, dry: 3.09, gate: 3.48 };
+let D = null, DAY = null;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const r5 = m => Math.round(m / 5) * 5;
+const TH_DAY = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const dayName = ymd => { const [y, m, d] = ymd.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); return TH_DAY[dt.getUTCDay()] + ' ' + d + ' ' + ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m - 1]; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
+
+// ระดับน้ำรายนาที (เชิงเส้นจากตารางรายชั่วโมง) + ส่วนบวกเพิ่ม add (ม.)
+function curve(arr, add) {
+  const out = [];
+  for (let m = 0; m <= 23 * 60; m += 5) {
+    const h = Math.floor(m / 60), a = arr[h], b = arr[Math.min(h + 1, 23)];
+    if (a === null || b === null) { out.push(null); continue; }
+    out.push(a + (b - a) * (m % 60) / 60 + add);
+  }
+  return out;
+}
+function label(v, fall, flooded) {
+  if (v >= LV.r) return ['⛔', 'รถเล็กห้ามผ่าน'];
+  if (v >= LV.o) return ['🔴', 'มอเตอร์ไซค์และรถเก๋งเตี้ยไม่ควรผ่าน'];
+  if (v >= LV.y) return ['🟠', 'ระดับข้อเท้า · มอเตอร์ไซค์ระวัง'];
+  if (v >= LV.on) return ['🟡', fall ? 'น้ำเอ่อผิวถนน' : 'น้ำเอ่อผิวถนน · ผ่านได้ ขับช้าๆ'];
+  if (fall && flooded) {
+    if (v >= LV.pass) return ['🟡', 'น้ำเอ่อผิวถนน'];
+    if (v >= LV.dry) return ['🟡', 'เหลือน้ำขังริมถนน · ผ่านได้'];
+    return ['🟢', 'ถนนแห้ง'];
+  }
+  return ['🟢', 'ผ่านได้ปกติ'];
+}
+// แบ่งช่วงเวลา ตั้งแต่ 3 ชม. ก่อนน้ำขึ้นถนน ถึงถนนแห้ง
+function segments(c) {
+  let pk = 0; c.forEach((v, i) => { if (v !== null && (c[pk] === null || v > c[pk])) pk = i; });
+  const peak = c[pk], peakM = pk * 5;
+  // ยอดแบน: ใช้กึ่งกลางช่วงที่สูงสุด
+  let a = pk, b = pk; while (b + 1 < c.length && c[b + 1] !== null && Math.abs(c[b + 1] - peak) < 1e-9) b++;
+  const mid = Math.round((a + b) / 2) * 5;
+  if (peak < LV.on) return { peak, peakM: mid, segs: null };
+  const segs = []; let flooded = false, cur = null;
+  for (let i = 0; i < c.length; i++) {
+    const v = c[i]; if (v === null) continue;
+    if (v >= LV.on) flooded = true;
+    const fall = i > b;
+    const [ic, tx] = label(v, fall, flooded);
+    const base = ic + ' ' + tx;
+    if (!cur || cur.base !== base) {
+      cur && (cur.e = i * 5);
+      cur = { base, name: base + (fall && ic !== '🟢' ? ' (น้ำลด)' : ''), s: i * 5, e: null, max: v }; segs.push(cur);
+    }
+    cur.max = Math.max(cur.max, v);
+    if (flooded && fall && v < LV.dry) { cur.e = null; break; }
+  }
+  // ตัดช่วงต้นวัน: เหลือแถว "ก่อน hh:mm 🟢"
+  const first = segs.findIndex(s => s.name.indexOf('🟢') !== 0);
+  const out = segs.slice(first);
+  out.unshift({ name: '🟢 ผ่านได้ปกติ', s: null, e: out[0].s });
+  return { peak, peakM: mid, segs: out };
+}
+function crossing(c, lv, after, up) {
+  for (let i = Math.max(1, after / 5); i < c.length; i++) {
+    const p = c[i - 1], v = c[i]; if (p === null || v === null) continue;
+    if (up ? (p < lv && v >= lv) : (p >= lv && v < lv)) return i * 5;
+  }
+  return null;
+}
+
+function renderTier() {
+  const arr = D.tide[DAY];
+  if (!arr) { $('tier').innerHTML = '<div class="muted">ยังไม่มีตาราง ทร. ของวันนี้</div>'; return; }
+  const BAND = Math.max(7, D.band), band = BAND / 100;
+  const c = curve(arr, 0), hi = curve(arr, band), lo = curve(arr, -band);
+  const S = segments(c), SH = segments(hi);
+  let h = '<div><span class="pill">' + dayName(DAY) + '</span></div>';
+  const pkLo = S.peak - band, pkHi = S.peak + band;
+  const tLo = label(pkLo, false, false)[0], tHi = label(pkHi, false, false)[0];
+  h += '<div style="margin:10px 0 6px">ยอดน้ำตามตาราง <span class="big">' + S.peak.toFixed(2) + ' ม.</span> ราว ' + hm(S.peakM) + '</div>';
+  h += '<div class="muted">ช่วงที่เป็นไปได้ ' + pkLo.toFixed(2) + '–' + pkHi.toFixed(2) + ' ม. ' + (tLo === tHi ? tHi : tLo + ' ถึง ' + tHi) + ' (ตารางเคยคลาด ±' + BAND + ' ซม.)</div>';
+  if (!S.segs && pkHi < LV.on) { $('tier').innerHTML = h + '<div style="margin-top:10px">🟢 ไม่คาดว่าน้ำจะขึ้นถึงถนน</div>'; return; }
+  if (!S.segs) h += '<div style="margin-top:10px">🟢 ตามตารางไม่ถึงถนน แต่ถ้าน้ำสูงกว่าตาราง อาจเอ่อผิวถนนช่วงยอดน้ำ</div>';
+  else {
+    h += '<table style="margin-top:10px">';
+    S.segs.forEach(s => {
+      const t = s.s === null ? 'ก่อน ' + hm(r5(s.e)) : s.e === null ? 'หลัง ' + hm(r5(s.s)) : hm(r5(s.s)) + '–' + hm(r5(s.e));
+      const isPk = s.max >= S.peak - 1e-9;
+      h += '<tr><td class="t">' + t + '</td><td' + (isPk ? ' class="peak"' : '') + '>' + esc(s.name) + (isPk ? ' · สูงสุด ' + S.peak.toFixed(2) + ' ม. ราว ' + hm(S.peakM) : '') + '</td></tr>';
+    });
+    h += '</table>';
+  }
+  // กรณีน้ำสูงกว่าตาราง
+  const on = crossing(hi, LV.on, 0, true), dry = crossing(hi, LV.dry, S.peakM, false);
+  if (on !== null) h += '<div class="note">ถ้าน้ำสูงกว่าตาราง ' + BAND + ' ซม.: เริ่มท่วม ' + hm(r5(on)) + (dry !== null ? ' · ถนนแห้ง ' + hm(r5(dry)) : '') + ' · สูงสุด ' + pkHi.toFixed(2) + ' ' + tHi + '</div>';
+  // จุดพิเศษ
+  const w = [];
+  if (pkHi >= LV.gate) w.push('🏛️ <b>หน้าประตูกองรักษาการณ์</b> ' + (S.peak >= LV.gate ? 'น่าจะท่วม' : 'อาจท่วม') + ' (ท่วมเมื่อราว 3.48–3.55 ม.) · เตรียมกระสอบทราย');
+  const dryM = S.segs ? crossing(c, LV.dry, S.peakM, false) : null;
+  if (dryM !== null) w.push('🏢 <b>หน้า อบต.</b> แห้งช้ากว่าจุดกล้อง 2 ชม.ขึ้นไป → ราว ' + hm(r5(dryM + 120)) + ' หรือช้ากว่า');
+  if (w.length) h += '<div class="warn">' + w.join('<br>') + '</div>';
+  $('tier').innerHTML = h;
+}
+
+function renderWind() {
+  const rows = D.wx.filter(r => r[0].slice(0, 10) === DAY);
+  if (!rows.length) { $('wind').innerHTML = '<div class="muted">ยังไม่มีพยากรณ์ของวันนี้</div>'; return; }
+  const W = 660, H = 190, L = 34, B = 30, top = 26, n = rows.length;
+  const mx = Math.max(20, ...rows.map(r => r[1] || 0)), bw = (W - L - 8) / n;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="กราฟลมรายชั่วโมง">';
+  [0, 10, 20, 30, 40].filter(v => v <= mx + 5).forEach(v => { const y = H - B - (v / mx) * (H - B - top);
+    s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e4e1d8"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="11" text-anchor="end" fill="#5b6b70">' + v + '</text>'; });
+  rows.forEach((r, i) => {
+    const v = r[1] || 0, x = L + i * bw, y = H - B - (v / mx) * (H - B - top), hh = Number(r[0].slice(11, 13));
+    const morning = hh >= 5 && hh <= 10;
+    s += '<rect x="' + (x + 2) + '" y="' + y + '" width="' + (bw - 4) + '" height="' + (H - B - y) + '" rx="3" fill="' + (morning ? '#0f5c63' : '#9fbfc2') + '"/>';
+    if (r[2] !== null) s += '<g transform="translate(' + (x + bw / 2) + ',' + (top - 12) + ') rotate(' + (r[2] + 180) + ')"><path d="M0,-7 L4,3 L0,1 L-4,3 Z" fill="#1d2b2f"/></g>';
+    if (hh % 3 === 0) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" font-size="11" text-anchor="middle" fill="#5b6b70">' + pad(hh) + '</text>';
+  });
+  s += '<text x="' + L + '" y="12" font-size="11" fill="#5b6b70">กม./ชม. · ลูกศร = ทิศที่ลมพัดไป · สีเข้ม = 05–10 น.</text></svg>';
+  const at = (day, h) => D.wx.find(r => r[0] === day + ' ' + pad(h) + ':00');
+  const p8 = at(DAY, 8), pPrev = at(DAY === D.tmr ? D.today : null, 8);
+  const mo = rows.filter(r => { const hh = Number(r[0].slice(11, 13)); return hh >= 5 && hh <= 10; });
+  const avg = mo.length ? mo.reduce((a, r) => a + (r[1] || 0), 0) / mo.length : null;
+  let t = '<div style="margin-top:6px">ลมช่วงเช้า (05–10 น.) เฉลี่ย <b>' + (avg === null ? '—' : avg.toFixed(0)) + ' กม./ชม.</b>';
+  if (p8 && p8[3] !== null) {
+    t += ' · ความกดอากาศ 08:00 <b>' + p8[3].toFixed(1) + ' hPa</b>';
+    if (pPrev && pPrev[3] !== null) { const d = p8[3] - pPrev[3]; t += ' (' + (d >= 0 ? 'สูงกว่า' : 'ต่ำกว่า') + 'วันนี้ ' + Math.abs(d).toFixed(1) + ')'; }
+  }
+  $('wind').innerHTML = s + t + '</div>';
+}
+
+function renderDiary() {
+  const rows = D.diary.filter(x => x.peak >= 3.0).reverse();
+  if (!rows.length) { $('diary').innerHTML = '<div class="muted">ยังไม่มีข้อมูล</div>'; return; }
+  const dirTx = d => d === null ? '' : ' ' + d + '°';
+  let h = '<table><tr><th>วัน</th><th>ยอดจริง</th><th>ต่างจากตาราง</th><th>ลมสุวรรณภูมิ</th><th>นำร่อง</th></tr>';
+  rows.forEach(x => {
+    const r = x.res, cls = r === null ? '' : r >= 3 ? 'up' : r <= -3 ? 'dn' : '';
+    h += '<tr><td class="t">' + dayName(x.d) + '</td><td>' + x.peak.toFixed(2) + ' <span class="muted">(' + pad(x.peakH) + ':00)</span></td>' +
+      '<td class="' + cls + '">' + (r === null ? '—' : (r > 0 ? '+' : '') + r) + '</td>' +
+      '<td>' + (x.sv === null ? '—' : Math.round(x.sv) + dirTx(x.svd)) + '</td>' +
+      '<td>' + (x.pl === null ? '—' : Math.round(x.pl) + dirTx(x.pld)) + '</td></tr>';
+  });
+  $('diary').innerHTML = h + '</table>';
+}
+
+function render() {
+  $('bT').classList.toggle('on', DAY === D.today); $('bM').classList.toggle('on', DAY === D.tmr);
+  renderTier(); renderWind(); renderDiary();
+}
+function load() {
+  const cb = 'cb' + Date.now();
+  window[cb] = d => {
+    delete window[cb]; D = d;
+    if (!d || !d.ok) { $('upd').textContent = 'โหลดข้อมูลไม่ได้'; return; }
+    if (!DAY) DAY = new Date(d.now + 7 * 3600000).getUTCHours() >= 12 ? d.tmr : d.today;
+    $('upd').textContent = 'อัปเดต ' + new Date(d.now).toLocaleTimeString('th-TH', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' }) + ' น. · หน้าส่วนตัว';
+    render();
+  };
+  const s = document.createElement('script');
+  s.src = SCRIPT_URL + '?action=tomorrow&callback=' + cb + '&t=' + Date.now();
+  s.onerror = () => { $('upd').textContent = 'โหลดข้อมูลไม่ได้'; };
+  document.body.appendChild(s);
+}
+$('bT').onclick = () => { if (D) { DAY = D.today; render(); } };
+$('bM').onclick = () => { if (D) { DAY = D.tmr; render(); } };
+load();
+setInterval(load, 10 * 60 * 1000);
+</script>
+</body>
+</html>
