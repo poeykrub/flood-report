@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="สถานการณ์น้ำ">
 <meta name="theme-color" content="#0f5c63">
+<script>try{if(new URLSearchParams(location.search).get('me')==='1'){document.querySelector('link[rel="apple-touch-icon"]').href='icon-me.png';document.querySelector('meta[name="apple-mobile-web-app-title"]').content='น้ำของฉัน';document.title='น้ำของฉัน · ป้อมพระจุลฯ';}}catch(e){}</script>
 <style>
 :root{--bg:#f6f1e6;--card:#fff;--soft:#e3f1ef;--softtx:#3f6a6e;--ink:#123a40;--ink2:#5a7378;--ink3:#7a8c8f;--line:#e6e1d5;--grid:#ece6d8;--axis:#c9c1ae;
 --head:#0f5c63;--wave:#1f8a8f;--headtx:#cdeeea;--blue:#1f8a8f;
@@ -135,7 +136,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122504';
+const APP_VER = '2026122601';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();

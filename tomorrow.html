@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-tomorrow.png">
+<link rel="icon" type="image/png" href="icon-tomorrow.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="น้ำพรุ่งนี้">
+<meta name="theme-color" content="#1f3a5f">
 <title>พรุ่งนี้ · ช่วงเวลาน้ำขึ้น + ลม (ส่วนตัว)</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -180,7 +185,7 @@ function renderWind() {
 }
 
 function renderDiary() {
-  const rows = D.diary.filter(x => x.peak >= 3.0).reverse();
+  const rows = D.diary.filter(x => x.peak >= 2.5).reverse();
   if (!rows.length) { $('diary').innerHTML = '<div class="muted">ยังไม่มีข้อมูล</div>'; return; }
   const dirTx = d => d === null ? '' : ' ' + d + '°';
   let h = '<table><tr><th>วัน</th><th>ยอดจริง</th><th>ต่างจากตาราง</th><th>ลมสุวรรณภูมิ</th><th>นำร่อง</th></tr>';
