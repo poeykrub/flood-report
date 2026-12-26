@@ -56,7 +56,7 @@
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAuktxcyJS12kb8AZlWzwAl5D8nIawKlLNEfCeu1CYBgYFy2q1nwt_efxsF2dE1N_BcA/exec';
 const LV = { on: 3.24, y: 3.30, o: 3.40, r: 3.55, pass: 3.15, dry: 3.09, gate: 3.48 };
-let D = null, DAY = null;
+let D = null, DAY = null, ST = null;
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -123,16 +123,35 @@ function crossing(c, lv, after, up) {
   return null;
 }
 
+// ปรับตามน้ำจริง (เฉพาะ "วันนี้"): น้ำจริงต่างจากตารางเท่าไร (เฉลี่ย 30 นาทีล่าสุด)
+// ใส่ส่วนต่างเต็มที่ ณ ตอนนี้ แล้วค่อยๆ ลดลงจนเลิกปรับที่ 2 ชม. ข้างหน้า (ทดลองย้อนหลัง 23–26 ธ.ค. แล้ว)
+function liveAdj(c) {
+  if (!ST || !ST.past || !ST.past.length || DAY !== D.today) return null;
+  const add = ST.add != null ? ST.add : 1.64;
+  const day0 = Date.parse(DAY + 'T00:00:00+07:00');
+  const last = ST.past[ST.past.length - 1];
+  if (D.now - last[0] > 40 * 60000 || last[1] + add < 2.8) return null;
+  const at = ms => { const m = (ms - day0) / 60000, i = Math.floor(m / 5), f = (m - i * 5) / 5, a = c[i], b = c[i + 1];
+    return (a == null || b == null) ? null : a + (b - a) * f; };
+  const w = ST.past.filter(p => p[0] >= last[0] - 30 * 60000).map(p => { const x = at(p[0]); return x == null ? null : p[1] + add - x; }).filter(x => x != null);
+  if (!w.length) return null;
+  const off = w.reduce((a, b) => a + b, 0) / w.length, nowM = (last[0] - day0) / 60000;
+  return { off, t: last[0], v: last[1] + add,
+    c: c.map((v, i) => v == null ? null : v + off * (i * 5 <= nowM ? 1 : Math.max(0, 1 - (i * 5 - nowM) / 120))) };
+}
+
 function renderTier() {
   const arr = D.tide[DAY];
   if (!arr) { $('tier').innerHTML = '<div class="muted">ยังไม่มีตาราง ทร. ของวันนี้</div>'; return; }
   const BAND = Math.max(7, D.band), band = BAND / 100;
-  const c = curve(arr, 0), hi = curve(arr, band), lo = curve(arr, -band);
+  const c0 = curve(arr, 0), A = liveAdj(c0), c = A ? A.c : c0, hi = curve(arr, band), lo = curve(arr, -band);
   const S = segments(c), SH = segments(hi);
   let h = '<div><span class="pill">' + dayName(DAY) + '</span></div>';
   const pkLo = S.peak - band, pkHi = S.peak + band;
   const tLo = label(pkLo, false, false)[0], tHi = label(pkHi, false, false)[0];
-  h += '<div style="margin:10px 0 6px">ยอดน้ำตามตาราง <span class="big">' + S.peak.toFixed(2) + ' ม.</span> ราว ' + hm(S.peakM) + '</div>';
+  if (A) { const cm = Math.round(A.off * 100), tt = new Date(A.t).toLocaleTimeString('th-TH', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' });
+    h += '<div class="note" style="margin-top:10px">⚡ ปรับเวลาตามน้ำจริงแล้ว · ' + tt + ' น้ำจริง ' + A.v.toFixed(2) + ' ม. ' + (cm === 0 ? 'ตรงกับตาราง' : (cm > 0 ? 'สูงกว่า' : 'ต่ำกว่า') + 'ตาราง ' + Math.abs(cm) + ' ซม.') + '<br><span class="muted">ช่วง 1–2 ชม. ข้างหน้าแม่นขึ้น · ไกลกว่านั้นยังใช้ตาราง</span></div>'; }
+  h += '<div style="margin:10px 0 6px">' + (A ? 'ยอดน้ำคาด' : 'ยอดน้ำตามตาราง') + ' <span class="big">' + S.peak.toFixed(2) + ' ม.</span> ราว ' + hm(S.peakM) + '</div>';
   h += '<div class="muted">ช่วงที่เป็นไปได้ ' + pkLo.toFixed(2) + '–' + pkHi.toFixed(2) + ' ม. ' + (tLo === tHi ? tHi : tLo + ' ถึง ' + tHi) + ' (ตารางเคยคลาด ±' + BAND + ' ซม.)</div>';
   if (!S.segs && pkHi < LV.on) { $('tier').innerHTML = h + '<div style="margin-top:10px">🟢 ไม่คาดว่าน้ำจะขึ้นถึงถนน</div>'; return; }
   if (!S.segs) h += '<div style="margin-top:10px">🟢 ตามตารางไม่ถึงถนน แต่ถ้าน้ำสูงกว่าตาราง อาจเอ่อผิวถนนช่วงยอดน้ำ</div>';
@@ -204,7 +223,15 @@ function render() {
   $('bT').classList.toggle('on', DAY === D.today); $('bM').classList.toggle('on', DAY === D.tmr);
   renderTier(); renderWind(); renderDiary();
 }
+function loadSt() {
+  const cb = 'st' + Date.now();
+  window[cb] = d => { delete window[cb]; if (d && d.ok) { ST = d; if (D && D.ok) render(); } };
+  const s = document.createElement('script');
+  s.src = SCRIPT_URL + '?action=status&callback=' + cb + '&t=' + Date.now();
+  document.body.appendChild(s);
+}
 function load() {
+  loadSt();
   const cb = 'cb' + Date.now();
   window[cb] = d => {
     delete window[cb]; D = d;
@@ -221,7 +248,7 @@ function load() {
 $('bT').onclick = () => { if (D) { DAY = D.today; render(); } };
 $('bM').onclick = () => { if (D) { DAY = D.tmr; render(); } };
 load();
-setInterval(load, 10 * 60 * 1000);
+setInterval(load, 5 * 60 * 1000);
 </script>
 </body>
 </html>
