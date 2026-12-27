@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122606';
+const APP_VER = '2026122607';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -261,6 +261,10 @@ function head(now) {
   }
   if (T && T <= now && (st === 'soon' || st === 'risk')) {
     big = 'ใกล้ถึงผิวถนน'; s = 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t) + ' น.';
+  } else if (T && T - now > 3 * 3600000) {   // เกิน 3 ชม.: บอกเป็นเวลา ไม่นับถอยหลัง
+    k = k.replace(/ในอีก$/, '');
+    big = whenS(T, now) + ' ' + hm(T) + ' น.';
+    s = 'อีกราว ' + dur(T - now);
   } else if (T) {
     big = T > now ? dur(T - now) : 'อีกไม่นาน';
     s = 'ราว ' + hm(T) + ' น. ' + when(T, now);

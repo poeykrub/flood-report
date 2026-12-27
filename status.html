@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122606';
+const APP_VER = '2026122607';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -200,32 +200,33 @@ function render() {
   $('upd').textContent = 'อัปเดต ' + hm(d.now) + ' · โหลดใหม่ทุก 1 นาที';
   $('foot').textContent = 'ระดับน้ำ: สถานีป้อมพระจุลฯ (ThaiWater) · ตารางน้ำ: กรมอุทกศาสตร์ · ท่วมเมื่อ ' + L(on) + ' ม. ลดพ้นเมื่อต่ำกว่า ' + L(cl) + ' ม.';
 
-  let pill, pc, k1, big, s1;
+  let pill, pc, k1, big, s1, tgt = null;
+  const durT = ms => { tgt = now + ms; return dur(ms); };
   const st = d.state, tol = d.nowcast ? 'ราว {t} (±15 นาที)' : 'ราว {t} · จะแม่นขึ้นเมื่อน้ำเริ่มขึ้น';
   if (st === 'flood') {
     pill = 'ท่วมอยู่'; pc = 'p-red';
     const I = passInfo(now, d.onset);
     const pkD = d.days.find(x => x.peakT && x.peakT > now && x.peakT - now < 12 * 3600000);   // ยังไม่ถึงยอดน้ำ   // ใช้เกณฑ์เดียว: ต่ำกว่า 3.24 = ผ่านได้ ขับช้าๆ
     if (I.done) { pill = 'ผ่านได้แล้ว'; pc = 'p-yel'; k1 = 'ถนนแห้งในอีก';
-      if (d.clrT && d.clrT > now) { big = dur(d.clrT - now); s1 = 'ราว ' + hm(d.clrT); } else { k1 = 'น้ำกำลังลด'; big = 'ใกล้แห้งแล้ว'; s1 = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t); } }
-    else if (pkD && I.T && I.T > pkD.peakT) { k1 = 'น้ำยังขึ้น · จะสูงสุดในอีก'; big = dur(pkD.peakT - now); s1 = 'ราว ' + hm(pkD.peakT) + ' · สูงสุด ' + L(pkD.peak) + ' ม. · รถผ่านได้อีกครั้งราว ' + hm(I.T) + (d.clrT && d.clrT > I.T ? ' · ถนนแห้งราว ' + hm(d.clrT) : ''); }
-    else if (I.T && I.T > now) { k1 = 'น้ำลดจนรถผ่านได้ในอีก'; big = dur(I.T - now); s1 = 'ราว ' + hm(I.T) + (d.clrT && d.clrT > I.T ? ' · ถนนแห้งราว ' + hm(d.clrT) : ''); }
-    else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k1 = 'น้ำจะลดพ้นถนนในอีก'; big = dur(d.clrT - now); s1 = tol.replace('{t}', hm(d.clrT)); }
+      if (d.clrT && d.clrT > now) { big = durT(d.clrT - now); s1 = 'ราว ' + hm(d.clrT); } else { k1 = 'น้ำกำลังลด'; big = 'ใกล้แห้งแล้ว'; s1 = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t); } }
+    else if (pkD && I.T && I.T > pkD.peakT) { k1 = 'น้ำยังขึ้น · จะสูงสุดในอีก'; big = durT(pkD.peakT - now); s1 = 'ราว ' + hm(pkD.peakT) + ' · สูงสุด ' + L(pkD.peak) + ' ม. · รถผ่านได้อีกครั้งราว ' + hm(I.T) + (d.clrT && d.clrT > I.T ? ' · ถนนแห้งราว ' + hm(d.clrT) : ''); }
+    else if (I.T && I.T > now) { k1 = 'น้ำลดจนรถผ่านได้ในอีก'; big = durT(I.T - now); s1 = 'ราว ' + hm(I.T) + (d.clrT && d.clrT > I.T ? ' · ถนนแห้งราว ' + hm(d.clrT) : ''); }
+    else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k1 = 'น้ำจะลดพ้นถนนในอีก'; big = durT(d.clrT - now); s1 = tol.replace('{t}', hm(d.clrT)); }
     else { k1 = 'น้ำกำลังลด'; big = 'ใกล้ผ่านได้แล้ว'; s1 = 'ระดับน้ำ ' + L(d.last.v) + ' ม. · วัดจริง ' + hm(d.last.t); }
   } else if (st === 'soon') {
     const red = d.risk === 'red';
     pill = red ? 'จะท่วม' : 'เสี่ยง'; pc = red ? 'p-red' : 'p-yel';
     k1 = red ? 'น้ำจะขึ้นถนนในอีก' : 'น้ำอาจขึ้นถนนในอีก';
-    if (d.onT > now) { big = dur(d.onT - now); s1 = tol.replace('{t}', hm(d.onT)); }
+    if (d.onT > now) { big = durT(d.onT - now); s1 = tol.replace('{t}', hm(d.onT)); }
     else { big = 'ใกล้ถึงผิวถนน'; s1 = 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t); }
   } else if (st === 'risk') {
     pill = 'เสี่ยง'; pc = 'p-yel'; k1 = 'น้ำอาจขึ้นถึงผิวถนนในอีก';
     const rT = d.riskT || d.onT;
-    big = rT ? (rT > now ? dur(rT - now) : 'ใกล้ถึงผิวถนน') : '—';
+    big = rT ? (rT > now ? durT(rT - now) : 'ใกล้ถึงผิวถนน') : '—';
     s1 = rT && rT <= now ? 'น้ำขึ้นช้ากว่าที่คาด · วัดจริง ' + hm(d.last.t) : 'น้ำสูงสุดราว ' + hm(d.peakT) + ' · คาดใกล้ผิวถนน';
   } else if (st === 'wet') {
     pill = 'น้ำกำลังลด'; pc = 'p-yel'; k1 = 'ถนนอาจยังมีน้ำขัง ลดพ้นในอีก';
-    big = d.clrT ? dur(d.clrT - now) : '—'; s1 = d.clrT ? 'ราว ' + hm(d.clrT) : '';
+    big = d.clrT ? durT(d.clrT - now) : '—'; s1 = d.clrT ? 'ราว ' + hm(d.clrT) : '';
   } else if (st === 'nodata') {
     pill = 'ไม่มีข้อมูลสด'; pc = 'p-gray'; k1 = 'สถานีวัดระดับน้ำไม่ส่งข้อมูลเกิน 2 ชม.';
     big = '—'; s1 = 'ดูผลทาย 7 วันด้านล่างแทน';
@@ -242,9 +243,19 @@ function render() {
     else if (lead > 3600000) { pill = 'อีกไม่นานน้ำจะขึ้นถนน'; pc = 'p-yel'; }
   }
 
+  // เกิน 3 ชม.: บอกเป็นเวลา (วันนี้/พรุ่งนี้/ชื่อวัน) ไม่นับถอยหลัง
+  if (tgt && tgt - now > 3 * 3600000) {
+    const dk = x => { const p = parts(x); return p.y + '-' + p.m + '-' + p.d; };
+    const ws = dk(tgt) === dk(now) ? 'วันนี้' : dk(tgt) === dk(now + 86400000) ? 'พรุ่งนี้' : dayName(tgt);
+    const rest = (s1 || '').replace(/^ราว \d{1,2}:\d{2}( \(±15 นาที\))?( · )?/, '');
+    k1 = (k1 || '').replace(/ในอีก$/, '');
+    s1 = 'อีกราว ' + dur(tgt - now) + (rest ? ' · ' + rest : '');
+    big = ws + ' ' + hm(tgt) + ' น.';
+  }
+
   // ระดับความรุนแรง: ท่วมอยู่ = ตามน้ำตอนนี้ (และสูงสุดที่คาด) · จะท่วม/เสี่ยง = ตามสูงสุดที่คาด
   let sv = '';
-  const pk = d.ahead.length ? Math.max(...d.ahead.map(p => p[1])) : d.peak;
+  const pk = Math.max(d.ahead.length ? Math.max(...d.ahead.map(p => p[1])) : -99, d.peak != null && d.peakT > now ? d.peak : -99);   // รวมยอดน้ำรอบถัดไป (กราฟ 12 ชม. อาจจบก่อนถึงยอด)
   if (d.last) {
     const a = curSev(d.last.v, st), b = pk !== null && pk > d.last.v && (st === 'flood' || st === 'soon' || st === 'risk') ? sev(pk) : null;
     const main = a !== SEV[0] ? a : b;
