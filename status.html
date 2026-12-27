@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122605';
+const APP_VER = '2026122606';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -469,7 +469,7 @@ function reportRows() {
 function chartToday(now) {
   const c = $('c1'), d = D, G = css('--grid'), A = css('--axis'), T = css('--ink2'), B = css('--blue'), R = css('--red'), S = css('--card');
   const x0 = 34, x1 = 372, y0 = 10, y1 = 198, t0 = d.range[0], t1 = d.range[1];
-  const all = d.past.concat(d.ahead).map(p => p[1]).concat([d.onset]);
+  const all = d.past.concat(d.ahead, d.tail || []).map(p => p[1]).concat([d.onset]);
   let vmin = Math.min(...all) - 0.1, vmax = Math.max(...all) + d.band + 0.1;
   vmin = Math.floor((vmin + d.add) * 2) / 2 - d.add; vmax = Math.ceil((vmax + d.add) * 2) / 2 - d.add;
   const X = t => x0 + (t - t0) / (t1 - t0) * (x1 - x0), Y = v => y1 - (v - vmin) / (vmax - vmin) * (y1 - y0);
@@ -501,6 +501,7 @@ function chartToday(now) {
   });
   const path = a => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1])).join('');
   if (d.ahead.length) el(c, 'path', { d: path(d.ahead), fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
+  if (d.tail && d.tail.length) el(c, 'path', { d: path(d.tail), fill: 'none', stroke: B, 'stroke-width': 2, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round', opacity: .4 });   // หลังจุดต่ำสุด: ตาราง ทร.
   if (d.past.length) el(c, 'path', { d: path(d.past), fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
   const nx = X(Math.min(t1, Math.max(t0, now)));
   el(c, 'line', { x1: nx, x2: nx, y1: y0, y2: y1, stroke: A });
