@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122608';
+const APP_VER = '2026122801';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -288,7 +288,7 @@ function render() {
     const gap = Math.round((on - d.last.v) * 100);
     const arrow = d.last.trend > 0 ? ' ↑' : d.last.trend < 0 ? ' ↓' : '';
     const tw = d.last.trend > 0 ? 'กำลังขึ้น ↑' : d.last.trend < 0 ? 'กำลังลด ↓' : 'ทรงตัว';
-    if (gap > 0 && (st === 'flood' || st === 'wet')) tB = tile('ถนนยังมีน้ำค้าง', d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด', (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
+    if (gap > 0 && (st === 'flood' || st === 'wet') && !riseNow()) tB = tile('ถนนยังมีน้ำค้าง', d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด', (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
     else tB = tile(gap > 0 ? 'ต่ำกว่าผิวถนน' : gap === 0 ? 'น้ำถึงผิวถนนแล้ว' : 'น้ำท่วมถนนสูงราว', gap > 0 ? gap + ' ซม.' : gap === 0 ? 'เพิ่งถึงผิวถนน' : (-gap) + ' ซม.',
       (sv ? '' : 'ระดับน้ำ ' + L(d.last.v) + ' ม. · ') + tw + ' · วัดจริง ' + hm(d.last.t));
   } else tB = tile('ระดับน้ำ', '—', 'ไม่มีข้อมูล');
@@ -302,7 +302,7 @@ function render() {
     }
     if (d.last) {
       const g2 = Math.round((on - d.last.v) * 100), tw2 = d.last.trend > 0 ? 'กำลังขึ้น ↑' : d.last.trend < 0 ? 'กำลังลด ↓' : 'ทรงตัว';
-      const dep = g2 > 0 && (st === 'flood' || st === 'wet') ? 'ถนนยังมีน้ำค้าง' : g2 > 0 ? 'ต่ำกว่าผิวถนน ' + g2 + ' ซม.' : g2 === 0 ? 'น้ำเพิ่งถึงผิวถนน' : 'ท่วมถนนราว ' + (-g2) + ' ซม.';
+      const dep = g2 > 0 && (st === 'flood' || st === 'wet') && !riseNow() ? 'ถนนยังมีน้ำค้าง' : g2 > 0 ? 'ต่ำกว่าผิวถนน ' + g2 + ' ซม.' : g2 === 0 ? 'น้ำเพิ่งถึงผิวถนน' : 'ท่วมถนนราว ' + (-g2) + ' ซม.';
       tB = tile('ระดับน้ำตอนนี้', L(d.last.v) + ' ม.', tw2 + ' · วัดจริง ' + hm(d.last.t) + ' · ' + dep);
     }
   }
@@ -552,10 +552,11 @@ function chartDays(now) {
   });
 }
 // ขาลง: ข้อมูลสำหรับการ์ดใหญ่ — ผ่านได้แล้วหรือยัง, เวลาคาดว่าจะต่ำกว่า 3.15, เหลืออีกกี่ ซม.
+function riseNow() { const n = Date.now(); return !!(D && D.peakT && D.peakT > n && D.peakT - n < 4 * 3600000); }   // ยังไม่ถึงยอดน้ำรอบนี้
 function passInfo(now, th) {
   const d = D; if (!d || !d.last) return {};
   if (th == null) th = PASS_LV - d.add;
-  if (d.last.v < th) return { done: true };
+  if (d.last.v < th && !riseNow()) return { done: true };
   const a = d.ahead || []; let pk = 0, T = null;
   a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
   for (let i = pk; i < a.length; i++) if (a[i][1] < th) { T = a[i][0]; break; }

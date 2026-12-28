@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122608';
+const APP_VER = '2026122801';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -234,12 +234,12 @@ function head(now) {
   const d = D, st = d.state;
   let tone = 'grn', tag, k, T = null, big, s, ex = '';
   if (st === 'flood') {
-    const I = passInfo(now, d.onset);
+    const I = passInfo(now, d.onset), th0 = d.onset;
     const pkD = d.days.find(x => x.peakT && x.peakT > now && x.peakT - now < 12 * 3600000);   // ยังไม่ถึงยอดน้ำ   // ใช้เกณฑ์เดียว: ต่ำกว่า 3.24 = ผ่านได้ ขับช้าๆ
     if (I.done) { tone = 'yel'; tag = 'ผ่านได้ ขับช้าๆ · น้ำกำลังลด'; k = 'ถนนแห้งในอีก';
       if (d.clrT && d.clrT > now) T = d.clrT; else { k = 'น้ำกำลังลด'; big = 'ใกล้แห้งแล้ว'; s = 'เหลือน้ำขังริมถนน · วัดจริง ' + hm(d.last.t) + ' น.'; } }
     else { tone = 'red'; tag = 'ตอนนี้น้ำท่วมถนน';
-      if (pkD && I.T && I.T > pkD.peakT) { tag = 'ตอนนี้น้ำท่วมถนน · น้ำยังขึ้น'; k = 'น้ำจะสูงสุดในอีก'; T = pkD.peakT; ex = 'สูงสุด ' + L(pkD.peak) + ' ม. · รถผ่านได้อีกครั้งราว ' + hm(I.T) + ' น.'; }
+      if (pkD && I.T && I.T > pkD.peakT) { tag = d.last.v < th0 ? 'น้ำเริ่มขึ้นถนน · น้ำยังขึ้น' : 'ตอนนี้น้ำท่วมถนน · น้ำยังขึ้น'; k = 'น้ำจะสูงสุดในอีก'; T = pkD.peakT; ex = 'สูงสุด ' + L(pkD.peak) + ' ม. · รถผ่านได้อีกครั้งราว ' + hm(I.T) + ' น.'; }
       else if (I.T && I.T > now) { k = 'น้ำลดจนรถผ่านได้ในอีก'; T = I.T; if (d.clrT && d.clrT > I.T) ex = 'ถนนแห้งราว ' + hm(d.clrT) + ' น.'; }
       else if (!I.T && d.last.trend > 0 && d.clrT && d.clrT > now) { k = 'น้ำจะลดพ้นถนนในอีก'; T = d.clrT; }
       else { k = 'น้ำกำลังลด'; big = 'ใกล้ผ่านได้แล้ว'; s = 'ระดับน้ำ ' + L(d.last.v) + ' ม. · วัดจริง ' + hm(d.last.t) + ' น.'; } }
@@ -284,7 +284,7 @@ function render() {
   const lvl = last ? L(last.v) + ' ม.' : '—';
   let gapK = gap === null ? 'ต่ำกว่าผิวถนน' : gap > 0 ? 'ต่ำกว่าผิวถนน' : 'น้ำท่วมถนนสูงราว';
   let gapV = gap === null ? '—' : Math.abs(gap) + ' ซม.';
-  if (gap !== null && gap > 0 && (d.state === 'flood' || d.state === 'wet')) { gapK = 'ถนนยังมีน้ำค้าง'; gapV = d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด'; }
+  if (gap !== null && gap > 0 && (d.state === 'flood' || d.state === 'wet') && !riseNow()) { gapK = 'ถนนยังมีน้ำค้าง'; gapV = d.clrT && d.clrT > now ? 'แห้งราว ' + hm(d.clrT) : 'กำลังลด'; }
   const pk = nextPeak(now);
   const cd = `<div class="c cd t-${h.tone}"><span class="tag">${esc(h.tag)}</span><div class="k">${esc(h.k)}</div><div class="big">${esc(MODE === 'tv' && h.T && h.T > now ? durShort(h.T - now) : h.big)}</div><div class="s">${esc(h.s)}</div>${(() => { const a = advise(); return a ? `<div class="adv sv-${a.x.c}">${esc(a.k)}<b>${a.x.ico} ${esc(a.x.t)}</b></div>` : ''; })()}</div>`;
   const brand = `<div class="head"><div class="brand"><img src="logo.png" alt="ป้อมพระจุลจอมเกล้า"><div><h1>สถานการณ์น้ำ ถนนสุขสวัสดิ์</h1><div class="sub">ช่วงหมวดเรือที่ 3 กองเรือทุ่นระเบิด (โรงเรียนป้อมพระจุลจอมเกล้า) ต.แหลมฟ้าผ่า</div></div></div><div class="upd">${upd}${MODE === 'tv' ? '' : ' <button id="rl">โหลดใหม่</button>'}</div></div>`;
@@ -478,10 +478,11 @@ function passT(now) {
   return null;
 }
 // ขาลง: ข้อมูลสำหรับการ์ดใหญ่ — ผ่านได้แล้วหรือยัง, เวลาคาดว่าจะต่ำกว่า 3.15, เหลืออีกกี่ ซม.
+function riseNow() { const n = Date.now(); return !!(D && D.peakT && D.peakT > n && D.peakT - n < 4 * 3600000); }   // ยังไม่ถึงยอดน้ำรอบนี้
 function passInfo(now, th) {
   const d = D; if (!d || !d.last) return {};
   if (th == null) th = PASS_LV - d.add;
-  if (d.last.v < th) return { done: true };
+  if (d.last.v < th && !riseNow()) return { done: true };
   const a = d.ahead || []; let pk = 0, T = null;
   a.forEach((p, i) => { if (p[1] > a[pk][1]) pk = i; });
   for (let i = pk; i < a.length; i++) if (a[i][1] < th) { T = a[i][0]; break; }
