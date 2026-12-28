@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122801';
+const APP_VER = '2026122802';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -423,6 +423,7 @@ function trimDays(d) {
     if (t0 + 864e5 <= now) return false;              // วันที่ผ่านไปแล้ว
     if (t0 > now) return true;                        // วันข้างหน้า
     const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
+    if (x.risk !== 'green' && x.start && x.start < now && !(end > now)) { x.done = true; return true; }   // วันนี้ท่วมไปแล้ว: บอกว่าแห้งแล้ว
     return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
   }).slice(0, 7);
 }
@@ -445,6 +446,7 @@ function fixToday(d) {
   if (k(d.peakT) !== k(d.now)) return;   // ใช้เฉพาะรอบของวันนี้
   const x = d.days.find(y => y.date === k(d.peakT));
   if (!x) return;
+  if (x.peakT && d.peakT - x.peakT > 6 * 3600000) return;   // รอบเช้าท่วมไปแล้ว ไม่เอารอบเย็นมาทับ
   const cyc = (d.past || []).filter(p => p[0] > d.peakT - 6 * 3600000);
   const fp = cyc.find(p => p[1] >= d.onset);
   const pm = cyc.reduce((m, p) => !m || p[1] > m[1] ? p : m, null);
@@ -543,7 +545,8 @@ function chartDays(now) {
     el(c, 'text', { x: cx, y: Y(x.peak + band) - 4, 'text-anchor': 'middle', 'font-size': 11, fill: T }, L(x.peak));
     const p = parts(toMs(x.date));
     el(c, 'text', { x: cx, y: y1 + 16, 'text-anchor': 'middle', 'font-size': 11, fill: P }, WD[p.w] + ' ' + p.d);
-    if (x.risk === 'green' || !x.start) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, 'ไม่ท่วม');
+    if (x.done) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, 'แห้งแล้ว');
+    else if (x.risk === 'green' || !x.start) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, 'ไม่ท่วม');
     else if (x.risk === 'yellow' || x.approx) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, '~' + hm(x.start));
     else {
       el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, hm(x.start));

@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122801';
+const APP_VER = '2026122802';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -323,6 +323,7 @@ function weekRows() {
     const cls = x.risk === 'red' ? 'bad' : x.risk === 'yellow' ? 'warn' : 'ok';
     const lab = x.risk === 'red' ? 'น้ำขึ้นถนน' : x.risk === 'yellow' ? 'เสี่ยง' : 'ไม่ท่วม';
     const p = parts(toMs(x.date));
+    if (x.done) return `<div class="wr ok"><div class="wd">${WD[p.w]} ${p.d}</div><div class="wl">ท่วมแล้ว</div><div class="wt"><em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="wm">ถนนแห้งแล้ว<small>&nbsp;</small></div></div>`;
     let tm = '—', bar = '';
     if (x.risk !== 'green' && x.start) {
       tm = (x.risk === 'yellow' || x.approx || !x.end) ? 'ราว ' + hm(x.start) : hm(x.start) + '–' + hm(x.end);
@@ -421,6 +422,7 @@ function trimDays(d) {
     if (t0 + 864e5 <= now) return false;              // วันที่ผ่านไปแล้ว
     if (t0 > now) return true;                        // วันข้างหน้า
     const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
+    if (x.risk !== 'green' && x.start && x.start < now && !(end > now)) { x.done = true; return true; }   // วันนี้ท่วมไปแล้ว: บอกว่าแห้งแล้ว
     return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
   }).slice(0, 7);
 }
@@ -457,6 +459,7 @@ function fixToday(d) {
   if (dayKey(d.peakT) !== dayKey(d.now)) return;   // ใช้เฉพาะรอบของวันนี้
   const x = d.days.find(y => dayKey(toMs(y.date)) === dayKey(d.peakT));
   if (!x) return;
+  if (x.peakT && d.peakT - x.peakT > 6 * 3600000) return;   // รอบเช้าท่วมไปแล้ว ไม่เอารอบเย็นมาทับ
   const cyc = (d.past || []).filter(p => p[0] > d.peakT - 6 * 3600000);
   const fp = cyc.find(p => p[1] >= d.onset);
   const pm = cyc.reduce((m, p) => !m || p[1] > m[1] ? p : m, null);
