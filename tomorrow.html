@@ -49,7 +49,7 @@
   <div class="tabs"><button id="bT">วันนี้</button><button id="bM">พรุ่งนี้</button></div>
   <div class="card" id="cTier"><h2>ช่วงเวลาตามระดับน้ำ</h2><div id="tier">…</div></div>
   <div class="card" id="cStn"><h2>น้ำทั้งอ่าว · สถานี ทร. 5 แห่ง</h2><div id="stn">กำลังโหลด…</div>
-    <div class="note">ค่า = น้ำจริง − ตาราง ทร. ของแต่ละสถานี เทียบกับระดับปกติของสถานีนั้น (ซม.) · บวก = สูงกว่าปกติ · ลบ = ต่ำกว่าปกติ · ย้อนหลัง 48 ชม. · ทุกเส้นลงพร้อมกัน = น้ำทั้งอ่าวต่ำกว่าตาราง · บก.ทร. อยู่ในแม่น้ำ มีผลน้ำเหนือด้วย · ข้อมูลสถานีอื่นช้าราว 1 ชม.</div></div>
+    <div class="note">ค่า = น้ำจริงเทียบตาราง ทร. ของแต่ละสถานี ลบส่วนต่างปกติ (ซม.) · ตอนนี้ = เฉลี่ย 1 ชม. ล่าสุด · ข้อมูลสถานีอื่นช้าราว 1 ชม.</div></div>
   <div class="card" id="cWind"><h2>ลมและความกดอากาศ (พยากรณ์หน้าป้อม)</h2><div id="wind">…</div>
     <div class="note">ข้อมูลประกอบ · ยังไม่ได้ใช้ปรับผลทาย จนกว่าจะเห็นรูปแบบชัดจากสมุดบันทึกด้านล่าง</div></div>
   <div class="card"><h2>สมุดบันทึก: ลมช่วงเช้า เทียบกับน้ำจริง</h2><div id="diary">…</div>
@@ -236,25 +236,46 @@ let SN = null;
 const STC = { PC: ['#0f5c63', 3.2, ''], SC: ['#2e86de', 2, ''], MT: ['#d2691e', 2, ''], HH: ['#8e44ad', 2, ''], HD: ['#8a9a9e', 2, '5 4'] };
 function renderStn() {
   const el = $('stn'); if (!SN || !SN.ok) { el.textContent = 'โหลดข้อมูลสถานีไม่ได้'; return; }
-  const W = Math.max(320, Math.round(el.clientWidth || 360)), H = Math.round(Math.min(260, Math.max(200, W * 0.6))), L = 34, R = 8, T = 10, B = 24, now = SN.now, t0 = now - 48 * 3600000;
-  let mx = 30; SN.order.forEach(c => (SN.s[c] || []).forEach(p => { mx = Math.max(mx, Math.abs(p[1])); }));
-  mx = Math.ceil(mx / 10) * 10;
-  const X = ms => L + (ms - t0) / (now - t0) * (W - L - R), Y = v => T + (mx - v) / (2 * mx) * (H - T - B);
-  let g = '';
-  for (let v = -mx; v <= mx; v += 10) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + (v === 0 ? '#5b6b70' : '#eee') + '" stroke-width="' + (v === 0 ? 1.5 : 1) + '"/>' + (v % 20 === 0 ? '<text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#5b6b70">' + (v > 0 ? '+' : '') + v + '</text>' : '');
-  const d0 = new Date(t0 + 7 * 3600000); let h = Math.ceil((t0 + 7 * 3600000) / 21600000) * 21600000 - 7 * 3600000;
-  const stepH = W < 500 ? 12 : 6;
-  h = Math.ceil((t0 + 7 * 3600000) / (stepH * 3600000)) * stepH * 3600000 - 7 * 3600000;
-  for (; h <= now; h += stepH * 3600000) { const b = new Date(h + 7 * 3600000), hh = b.getUTCHours(); g += '<line x1="' + X(h).toFixed(1) + '" x2="' + X(h).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (hh === 0 ? '#ccc' : '#f2f2f2') + '"/><text x="' + X(h).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="#5b6b70">' + (hh === 0 ? b.getUTCDate() + '/' + (b.getUTCMonth() + 1) : pad(hh) + ':00') + '</text>'; }
-  [...SN.order].reverse().forEach(c => {
-    const a = SN.s[c] || []; if (!a.length) return; const st = STC[c] || ['#999', 2, ''];
-    let p = '', last = 0;
-    a.forEach(q => { p += (q[0] - last > 50 * 60000 ? 'M' : 'L') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1) + ' '; last = q[0]; });
-    g += '<path d="' + p + '" fill="none" stroke="' + st[0] + '" stroke-width="' + st[1] + '"' + (st[2] ? ' stroke-dasharray="' + st[2] + '"' : '') + ' stroke-linejoin="round"/>';
+  const BLUE = '#2e86de', ORG = '#e67e22', COAST = ['SC', 'MT', 'HH'];
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  // ค่าล่าสุด = เฉลี่ย 1 ชม. สุดท้ายของแต่ละสถานี
+  const cur = {}, curT = {};
+  SN.order.forEach(c => { const a = SN.s[c] || []; if (!a.length) return; const tl = a[a.length - 1][0]; cur[c] = Math.round(avg(a.filter(p => p[0] > tl - 3600000).map(p => p[1]))); curT[c] = tl; });
+  const ca = avg(COAST.filter(c => cur[c] != null).map(c => cur[c]));
+  const word = (v, who) => v == null ? '' : Math.abs(v) <= 5 ? who + 'ใกล้ปกติ' : who + (v < 0 ? 'ต่ำกว่า' : 'สูงกว่า') + 'ปกติ ' + Math.abs(Math.round(v)) + ' ซม.';
+  let h = '<div style="font-size:17px;font-weight:700;margin-bottom:8px">' + [word(ca, 'น้ำทั้งอ่าว'), word(cur.PC, 'ป้อม')].filter(Boolean).join(' · ') + '</div>';
+  const mxN = Math.max(20, ...Object.values(cur).map(v => Math.abs(v)));
+  SN.order.forEach(c => {
+    if (cur[c] == null) return; const v = cur[c], w = Math.min(50, Math.abs(v) / mxN * 50), tm = new Date(curT[c] + 7 * 3600000);
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:5px 0">'
+      + '<div style="width:34%;font-size:15px;line-height:1.2' + (c === 'PC' ? ';font-weight:700' : '') + '">' + SN.names[c] + (c === 'HD' ? ' <small style="color:var(--sub)">(แม่น้ำ)</small>' : '') + '</div>'
+      + '<div style="flex:1;position:relative;height:18px;background:#f4f4f1;border-radius:4px"><div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#5b6b70"></div>'
+      + '<div style="position:absolute;top:2px;bottom:2px;border-radius:3px;background:' + (v < 0 ? BLUE : ORG) + ';' + (v < 0 ? 'right:50%' : 'left:50%') + ';width:' + w.toFixed(1) + '%;opacity:' + (c === 'HD' ? .45 : 1) + '"></div></div>'
+      + '<div style="width:58px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:' + (v < 0 ? BLUE : ORG) + '">' + (v > 0 ? '+' : '') + v + '</div></div>';
   });
-  g += '<text x="' + (L + 4) + '" y="' + (T + 12) + '" font-size="12" fill="#5b6b70">สูงกว่าปกติ</text><text x="' + (L + 4) + '" y="' + (H - B - 4) + '" font-size="12" fill="#5b6b70">ต่ำกว่าปกติ</text>';
-  const leg = SN.order.map(c => { const a = SN.s[c] || [], q = a[a.length - 1], st = STC[c] || ['#999']; const v = q ? (q[1] > 0 ? '+' : '') + q[1] : '—'; const tm = q ? new Date(q[0] + 7 * 3600000) : null; return '<span style="display:inline-flex;align-items:center;gap:6px;margin:4px 12px 0 0;white-space:nowrap"><i style="display:inline-block;width:16px;height:4px;border-radius:2px;background:' + st[0] + '"></i>' + SN.names[c] + ' <b>' + v + '</b>' + (tm ? '<small style="color:var(--sub)">(' + pad(tm.getUTCHours()) + ':' + pad(tm.getUTCMinutes()) + ')</small>' : '') + '</span>'; }).join('');
-  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' + g + '</svg><div style="font-size:15px;margin-top:6px">ล่าสุด (ซม.): ' + leg + '</div>';
+  h += '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:2px 66px 0 36%"><span>◀ ต่ำกว่า</span><span>สูงกว่า ▶</span></div>';
+  // ย้อนหลัง 24 ชม.: แท่งรายชั่วโมงของป้อม + จุด = เฉลี่ยชายฝั่ง 3 สถานี
+  const hr = ms => Math.floor(ms / 3600000) * 3600000;
+  const H1 = hr(SN.now), H0 = H1 - 23 * 3600000, hours = [];
+  for (let x = H0; x <= H1; x += 3600000) hours.push(x);
+  const hv = c => { const m = {}; (SN.s[c] || []).forEach(p => { const k = hr(p[0]); (m[k] = m[k] || []).push(p[1]); }); return m; };
+  const pc = hv('PC'), cs = COAST.map(hv);
+  const rows = hours.map(x => ({ x: x, p: pc[x] ? avg(pc[x]) : null, c: avg(cs.map(m => m[x] ? avg(m[x]) : null).filter(v => v != null)) }));
+  let mx = 20; rows.forEach(r => { [r.p, r.c].forEach(v => { if (v != null) mx = Math.max(mx, Math.abs(v)); }); }); mx = Math.ceil(mx / 10) * 10;
+  const W = Math.max(320, Math.round(el.clientWidth || 360)), HH = 190, L = 30, R = 6, T = 10, B = 22, bw = (W - L - R) / 24;
+  const X = i => L + i * bw, Y = v => T + (mx - v) / (2 * mx) * (HH - T - B);
+  let g = '';
+  for (let v = -mx; v <= mx; v += 10) if (v % 20 === 0) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + (v === 0 ? '#5b6b70' : '#ececec') + '" stroke-width="' + (v === 0 ? 1.5 : 1) + '"/><text x="' + (L - 4) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#5b6b70">' + (v > 0 ? '+' : '') + v + '</text>';
+  rows.forEach((r, i) => {
+    if (r.p != null) { const y0 = Y(0), y1 = Y(r.p); g += '<rect x="' + (X(i) + bw * .15).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + (bw * .7).toFixed(1) + '" height="' + Math.max(1, Math.abs(y1 - y0)).toFixed(1) + '" rx="2" fill="' + (r.p < 0 ? BLUE : ORG) + '"/>'; }
+    if (r.c != null) g += '<circle cx="' + (X(i) + bw / 2).toFixed(1) + '" cy="' + Y(r.c).toFixed(1) + '" r="3.5" fill="#fff" stroke="#1d2b2f" stroke-width="1.6"/>';
+    const b = new Date(r.x + 7 * 3600000), hh = b.getUTCHours();
+    if (hh % 3 === 0) g += '<text x="' + (X(i) + bw / 2).toFixed(1) + '" y="' + (HH - 6) + '" text-anchor="middle" font-size="12" fill="#5b6b70">' + pad(hh) + '</text>';
+  });
+  h += '<div style="font-size:15px;font-weight:600;margin:14px 0 4px">ป้อมพระจุลฯ ย้อนหลัง 24 ชม. (รายชั่วโมง)</div>'
+    + '<svg viewBox="0 0 ' + W + ' ' + HH + '" style="width:100%;height:auto;display:block">' + g + '</svg>'
+    + '<div style="font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6"><span style="color:' + BLUE + '">■</span> ต่ำกว่าปกติ <span style="color:' + ORG + '">■</span> สูงกว่าปกติ · ○ = เฉลี่ยชายฝั่ง (สีชัง มาบตาพุด หัวหิน)</div>';
+  el.innerHTML = h;
 }
 function loadStn() {
   const cb = 'sn' + Date.now();
@@ -266,7 +287,7 @@ function loadStn() {
 }
 function loadSt() {
   const cb = 'st' + Date.now();
-  window[cb] = d => { delete window[cb]; if (d && d.ok) { ST = d; if (D && D.ok) render(); } };
+  window[cb] = d => { delete window[cb]; if (d && d.ok) { ST = d; if (D && D.ok) render(); if (SN) renderStn(); } };
   const s = document.createElement('script');
   s.src = SCRIPT_URL + '?action=status&callback=' + cb + '&t=' + Date.now();
   document.body.appendChild(s);
