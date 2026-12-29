@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122802';
+const APP_VER = '2026122901';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
