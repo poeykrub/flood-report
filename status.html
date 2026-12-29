@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122902';
+const APP_VER = '2026122903';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -423,7 +423,7 @@ function trimDays(d) {
     if (t0 + 864e5 <= now) return false;              // วันที่ผ่านไปแล้ว
     if (t0 > now) return true;                        // วันข้างหน้า
     const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
-    if (x.start && x.start < now && !(end > now)) { const o = d.obsToday; if (o && o.over) { x.done = true; return true; } if (o && x.risk !== 'green') { x.risk = 'green'; x.miss = true; x.peak = o.max; return true; } }   // วันนี้: ใช้น้ำจริงตัดสินว่าท่วมไหม
+    if (x.start && x.start < now && !(end > now)) return false;   // วันนี้: รอบน้ำผ่านไปแล้ว ซ่อนวันนี้ เริ่ม 7 วันจากพรุ่งนี้
     return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
   }).slice(0, 7);
 }
