@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122901';
+const APP_VER = '2026122902';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -335,7 +335,7 @@ function weekRows() {
       if (x.end && !(x.risk === 'yellow' || x.approx)) { const b = parts(x.end); m1 = dayKey(x.end) === dayKey(x.start) ? b.h * 60 + b.mi : 1440; }
       bar = `<i style="left:${(m0 / 14.4).toFixed(1)}%;width:${Math.max(1.2, (m1 - m0) / 14.4).toFixed(1)}%"></i>`;
     }
-    return `<div class="wr ${cls}"><div class="wd">${WD[p.w]} ${p.d}</div><div class="wl">${lab}</div><div class="wt">${bar}<em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="wm">${tm}<small>สูงสุด ${L(x.peak)} ม.</small></div></div>`;
+    return `<div class="wr ${cls}"><div class="wd">${WD[p.w]} ${p.d}</div><div class="wl">${lab}</div><div class="wt">${bar}<em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="wm">${tm}<small>สูงสุด${x.miss ? 'จริง' : ''} ${L(x.peak)} ม.</small></div></div>`;
   }).join('');
 }
 
@@ -425,7 +425,7 @@ function trimDays(d) {
     if (t0 + 864e5 <= now) return false;              // วันที่ผ่านไปแล้ว
     if (t0 > now) return true;                        // วันข้างหน้า
     const end = x.end || (x.start ? x.start + 3 * 3600000 : null);
-    if (x.risk !== 'green' && x.start && x.start < now && !(end > now)) { x.done = true; return true; }   // วันนี้ท่วมไปแล้ว: บอกว่าแห้งแล้ว
+    if (x.start && x.start < now && !(end > now)) { const o = d.obsToday; if (o && o.over) { x.done = true; return true; } if (o && x.risk !== 'green') { x.risk = 'green'; x.miss = true; x.peak = o.max; return true; } }   // วันนี้: ใช้น้ำจริงตัดสินว่าท่วมไหม
     return (end && end > now) || (x.peakT && x.peakT > now);   // วันนี้: เก็บไว้จนน้ำลด
   }).slice(0, 7);
 }
