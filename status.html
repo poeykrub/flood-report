@@ -137,7 +137,7 @@ $('reload').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122903';
+const APP_VER = '2026122904';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -455,6 +455,7 @@ function fixToday(d) {
   if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
   x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
+  x.live = true;   // ค่าทายสดจากน้ำจริง คลาดเคลื่อนน้อย
 }
 function dayRows() {
   const now = Date.now();
@@ -527,7 +528,7 @@ function chartDays(now) {
   const c = $('c2'), d = D, G = css('--grid'), T = css('--ink2'), P = css('--ink'), S = css('--card');
   const days = d.days; if (!days.length) return;
   const vals = days.map(x => x.peak).concat([d.onset]);
-  let vmin = Math.min(...vals) - 0.2, vmax = Math.max(...vals) + 0.25;
+  let vmin = Math.min(...vals) - 0.2, vmax = Math.max(...vals) + 0.35;
   vmin = Math.floor((vmin + d.add) * 4) / 4 - d.add; vmax = Math.ceil((vmax + d.add) * 4) / 4 - d.add;
   const x0 = 38, x1 = 378, y0 = 10, y1 = 160, n = days.length;
   const Y = v => y1 - (v - vmin) / (vmax - vmin) * (y1 - y0), X = i => x0 + (i + 0.5) * (x1 - x0) / n;
@@ -536,13 +537,14 @@ function chartDays(now) {
     el(c, 'text', { x: x0 - 6, y: Y(v - d.add) + 4, 'text-anchor': 'end', 'font-size': 11, fill: T }, v.toFixed(2));
   }
   el(c, 'line', { x1: x0, x2: x1, y1: Y(d.onset), y2: Y(d.onset), stroke: css('--red'), 'stroke-width': 1.5, 'stroke-dasharray': '6 4', opacity: .7 });
-  const band = 0.15;
   days.forEach((x, i) => {
+    const band = x.live ? d.band : 0.15;   // วันนี้ทายจากน้ำจริงแล้ว ช่วงแคบ / วันข้างหน้าใช้ตาราง ±15 ซม.
     const col = x.risk === 'red' ? css('--red') : x.risk === 'yellow' ? css('--yel') : css('--grn'), cx = X(i);
     el(c, 'rect', { x: cx - 11, y: Y(x.peak + band), width: 22, height: Y(x.peak - band) - Y(x.peak + band), rx: 4, fill: col, opacity: .18 });
     el(c, 'line', { x1: cx, x2: cx, y1: y1, y2: Y(x.peak), stroke: col, 'stroke-width': 2 });
     el(c, 'circle', { cx: cx, cy: Y(x.peak), r: 5, fill: col, stroke: S, 'stroke-width': 2 });
     el(c, 'text', { x: cx, y: Y(x.peak + band) - 4, 'text-anchor': 'middle', 'font-size': 11, fill: T }, L(x.peak));
+    if (!x.live && !x.done) el(c, 'text', { x: cx, y: Y(x.peak + band) - 17, 'text-anchor': 'middle', 'font-size': 9, fill: T, opacity: .8 }, L(x.peak - band) + '–' + L(x.peak + band));
     const p = parts(toMs(x.date));
     el(c, 'text', { x: cx, y: y1 + 16, 'text-anchor': 'middle', 'font-size': 11, fill: P }, WD[p.w] + ' ' + p.d);
     if (x.done) el(c, 'text', { x: cx, y: y1 + 32, 'text-anchor': 'middle', 'font-size': 11, fill: T }, 'แห้งแล้ว');

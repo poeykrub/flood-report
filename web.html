@@ -172,7 +172,7 @@ function showErr(m) { if (MODE === 'bar') { if (!D) postH(true); return; } const
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loadedAt > 5 * 60 * 1000) load(); });
 setInterval(load, RELOAD_MS);
 // เช็กเวอร์ชันหน้าเว็บ: ถ้ามีการแก้ไฟล์ ให้สลับเป็นหน้าใหม่เอง (กันเบราว์เซอร์จำหน้าเก่า)
-const APP_VER = '2026122903';
+const APP_VER = '2026122904';
 function checkVer() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim();
@@ -335,7 +335,7 @@ function weekRows() {
       if (x.end && !(x.risk === 'yellow' || x.approx)) { const b = parts(x.end); m1 = dayKey(x.end) === dayKey(x.start) ? b.h * 60 + b.mi : 1440; }
       bar = `<i style="left:${(m0 / 14.4).toFixed(1)}%;width:${Math.max(1.2, (m1 - m0) / 14.4).toFixed(1)}%"></i>`;
     }
-    return `<div class="wr ${cls}"><div class="wd">${WD[p.w]} ${p.d}</div><div class="wl">${lab}</div><div class="wt">${bar}<em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="wm">${tm}<small>สูงสุด${x.miss ? 'จริง' : ''} ${L(x.peak)} ม.</small></div></div>`;
+    return `<div class="wr ${cls}"><div class="wd">${WD[p.w]} ${p.d}</div><div class="wl">${lab}</div><div class="wt">${bar}<em style="left:25%"></em><em style="left:50%"></em><em style="left:75%"></em></div><div class="wm">${tm}<small>สูงสุด${x.miss ? 'จริง' : ''} ${L(x.peak)} ม.${!x.miss && !x.live ? ' (' + L(x.peak - 0.15) + '–' + L(x.peak + 0.15) + ')' : ''}</small></div></div>`;
   }).join('');
 }
 
@@ -471,6 +471,7 @@ function fixToday(d) {
   if (d.onT) x.start = d.onT; else if (fp) x.start = fp[0];
   if (d.clrT) x.end = d.clrT;
   x.risk = x.peak >= d.onset ? 'red' : (x.peak >= d.onset - d.band ? 'yellow' : 'green');
+  x.live = true;   // ค่าทายสดจากน้ำจริง คลาดเคลื่อนน้อย
 }
 // ขาลง: น้ำต่ำกว่า 3.15 ม. = ถนนเหลือแค่น้ำขังริมขอบ รถผ่านได้ (ก่อนแห้งสนิทที่ 3.09)
 const PASS_LV = 3.15;
